@@ -46,7 +46,8 @@ drop policy if exists "profiles update own" on public.profiles;
 create policy "profiles update own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
 drop policy if exists "donors visible to signed in users" on public.donor_profiles;
-create policy "donors visible to signed in users" on public.donor_profiles for select to authenticated using (available = true or user_id = auth.uid());
+drop policy if exists "donors own profile read" on public.donor_profiles;
+create policy "donors own profile read" on public.donor_profiles for select to authenticated using (user_id = auth.uid());
 drop policy if exists "donors insert own" on public.donor_profiles;
 create policy "donors insert own" on public.donor_profiles for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists "donors update own" on public.donor_profiles;
@@ -76,3 +77,12 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+
+-- Public-to-authenticated donor directory deliberately omits phone numbers.
+-- Donors must contact each other through a separately designed consent flow.
+create or replace view public.donor_directory with (security_invoker = true) as
+select d.user_id, p.full_name, d.blood_group, d.city, d.area, d.available, d.updated_at
+from public.donor_profiles d join public.profiles p on p.id = d.user_id
+where d.available = true;
+grant select on public.donor_directory to authenticated;
