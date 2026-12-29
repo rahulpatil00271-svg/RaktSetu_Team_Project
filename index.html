@@ -74,6 +74,18 @@ $('sendOtp').textContent='Create account';$('otpArea').classList.add('hidden');
 $('sendOtp').onclick=async()=>{try{const sb=client(),name=$('personName').value.trim(),email=$('email').value.trim(),password=$('password').value,role=$('role').value;if(name.length<2)return message('Enter your full name.','error');if(password.length<10)return message('Use at least 10 characters for your password.','error');const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,role},emailRedirectTo:location.origin+location.pathname.replace(/[^/]*$/,'dashboard.html')}});if(error)throw error;if(data.session){message('Account created. Opening your dashboard…','success');setTimeout(()=>location.href='dashboard.html',700)}else message('Check your email and confirm your account, then return here to log in.','success')}catch(e){message(e.message,'error')}};
 $('loginButton').onclick=async()=>{try{const sb=client(),{data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;message('Signed in. Opening your dashboard…','success');setTimeout(()=>location.href='dashboard.html',650)}catch(e){message(e.message,'error')}};
 </script>
+
+</script>
+
+<button class="rs-chat-launch" id="rsChatLaunch" aria-label="Open Setu chatbot" aria-expanded="false">✦</button>
+<aside class="rs-chat-panel" id="rsChatPanel" aria-label="Setu assistant" aria-hidden="true">
+ <div class="rs-chat-head"><div class="rs-chat-brand"><div class="rs-chat-avatar">🩸</div><div><strong>Setu · Raktasetu Guide</strong><small>Here to guide you • Educational support</small></div></div><button class="rs-chat-close" id="rsChatClose" aria-label="Close chat">✕</button></div>
+ <div class="rs-chat-body" id="rsChatBody" aria-live="polite"><div class="rs-bubble bot">Namaste! I'm Setu. I can guide you through blood donation basics, blood groups, finding help, and using Raktasetu. What would you like to know?</div></div>
+ <div class="rs-chat-chips"><button class="rs-chat-chip" data-q="Who can donate blood?">Who can donate?</button><button class="rs-chat-chip" data-q="What are blood groups?">Blood groups</button><button class="rs-chat-chip" data-q="I need blood urgently">Need blood</button><button class="rs-chat-chip" data-q="How do I use the donor map?">Donor map</button></div>
+ <form class="rs-chat-compose" id="rsChatForm"><input id="rsChatInput" autocomplete="off" maxlength="500" placeholder="Ask Setu something…" aria-label="Message Setu"><button class="rs-chat-send" type="submit">➤</button></form>
+ <div class="rs-chat-note">Setu shares general information, not diagnosis or medical decisions. In an emergency, contact a hospital or call 112 in India.</div>
+</aside>
+<script>
 /* Setu is a transparent, curated-guidance chatbot; it does not pretend to be a clinician or an AI API. */
 (()=>{
  const launch=document.getElementById('rsChatLaunch'),panel=document.getElementById('rsChatPanel'),close=document.getElementById('rsChatClose'),body=document.getElementById('rsChatBody'),form=document.getElementById('rsChatForm'),input=document.getElementById('rsChatInput');
@@ -100,12 +112,4 @@ $('loginButton').onclick=async()=>{try{const sb=client(),{data,error}=await sb.a
 })();
 </script>
 
-<button class="rs-chat-launch" id="rsChatLaunch" aria-label="Open Setu chatbot" aria-expanded="false">✦</button>
-<aside class="rs-chat-panel" id="rsChatPanel" aria-label="Setu assistant" aria-hidden="true">
- <div class="rs-chat-head"><div class="rs-chat-brand"><div class="rs-chat-avatar">🩸</div><div><strong>Setu · Raktasetu Guide</strong><small>Here to guide you • Educational support</small></div></div><button class="rs-chat-close" id="rsChatClose" aria-label="Close chat">✕</button></div>
- <div class="rs-chat-body" id="rsChatBody" aria-live="polite"><div class="rs-bubble bot">Namaste! I'm Setu. I can guide you through blood donation basics, blood groups, finding help, and using Raktasetu. What would you like to know?</div></div>
- <div class="rs-chat-chips"><button class="rs-chat-chip" data-q="Who can donate blood?">Who can donate?</button><button class="rs-chat-chip" data-q="What are blood groups?">Blood groups</button><button class="rs-chat-chip" data-q="I need blood urgently">Need blood</button><button class="rs-chat-chip" data-q="How do I use the donor map?">Donor map</button></div>
- <form class="rs-chat-compose" id="rsChatForm"><input id="rsChatInput" autocomplete="off" maxlength="500" placeholder="Ask Setu something…" aria-label="Message Setu"><button class="rs-chat-send" type="submit">➤</button></form>
- <div class="rs-chat-note">Setu shares general information, not diagnosis or medical decisions. In an emergency, contact a hospital or call 112 in India.</div>
-</aside>
 \n</body></html>
