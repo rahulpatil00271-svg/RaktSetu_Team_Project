@@ -75,8 +75,6 @@ $('sendOtp').onclick=async()=>{try{const sb=client(),name=$('personName').value.
 $('loginButton').onclick=async()=>{try{const sb=client(),{data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;message('Signed in. Opening your dashboard…','success');setTimeout(()=>location.href='dashboard.html',650)}catch(e){message(e.message,'error')}};
 </script>
 
-</script>
-
 <button class="rs-chat-launch" id="rsChatLaunch" aria-label="Open Setu chatbot" aria-expanded="false">✦</button>
 <aside class="rs-chat-panel" id="rsChatPanel" aria-label="Setu assistant" aria-hidden="true">
  <div class="rs-chat-head"><div class="rs-chat-brand"><div class="rs-chat-avatar">🩸</div><div><strong>Setu · Raktasetu Guide</strong><small>Here to guide you • Educational support</small></div></div><button class="rs-chat-close" id="rsChatClose" aria-label="Close chat">✕</button></div>
@@ -112,4 +110,5 @@ $('loginButton').onclick=async()=>{try{const sb=client(),{data,error}=await sb.a
 })();
 </script>
 
-\n</body></html>
+
+</body></html>
