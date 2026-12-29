@@ -1,0 +1,237 @@
+/* RAKTASETU — Clean, Restrained Healthcare Platform Styling
+ * White background · Dark navy text & buttons · Red accent only
+ * Minimal motion and no unnecessary decorative animations.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --rs-navy: #0F172A;
+  --rs-navy-soft: #1E293B;
+  --rs-slate: #334155;
+  --rs-muted: #64748B;
+  --rs-border: #E2E8F0;
+  --rs-surface: #F8FAFC;
+  --rs-white: #FFFFFF;
+  --rs-red: #DC2626;
+  --rs-red-hover: #B91C1C;
+  --rs-red-soft: #FEF2F2;
+  --rs-green: #15803D;
+}
+
+html, body, [class*="css"] {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--rs-navy);
+}
+
+.block-container {
+  max-width: 1220px;
+  padding-top: 1.4rem;
+  padding-bottom: 3rem;
+}
+
+/* Sidebar Navigation */
+section[data-testid="stSidebar"] {
+  background-color: var(--rs-surface);
+  border-right: 1px solid var(--rs-border);
+}
+
+section[data-testid="stSidebar"] .stButton > button {
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rs-slate);
+  font-weight: 500;
+  padding: 0.5rem 0.85rem;
+}
+
+section[data-testid="stSidebar"] .stButton > button:hover {
+  background: #FFFFFF;
+  color: var(--rs-navy);
+  border-color: var(--rs-border);
+}
+
+/* Brand & Typography */
+.rs-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rs-brand-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1.28rem;
+  letter-spacing: -0.025em;
+  color: var(--rs-navy);
+}
+
+.rs-tagline {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rs-red);
+  margin: 0 0 0.35rem 0;
+}
+
+.rs-hero-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+  line-height: 1.09;
+  letter-spacing: -0.03em;
+  color: var(--rs-navy);
+  margin: 0.35rem 0 0.95rem 0;
+}
+
+.rs-hero-copy {
+  font-size: 1.03rem;
+  line-height: 1.65;
+  color: var(--rs-slate);
+  max-width: 54ch;
+  margin-bottom: 1.4rem;
+}
+
+.rs-page-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--rs-navy);
+  letter-spacing: -0.025em;
+  margin: 0 0 0.25rem 0;
+}
+
+.rs-section-heading {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--rs-navy);
+  letter-spacing: -0.02em;
+  margin: 2.1rem 0 0.85rem 0;
+}
+
+/* Clean Structural Cards */
+.rs-card {
+  background: var(--rs-white);
+  border: 1px solid var(--rs-border);
+  border-radius: 14px;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.rs-card-dark {
+  background: var(--rs-navy);
+  color: var(--rs-white);
+  border-radius: 14px;
+  padding: 1.45rem;
+  margin-bottom: 1rem;
+}
+
+.rs-card-dark h4 {
+  color: var(--rs-white);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  margin: 0 0 0.4rem 0;
+}
+
+.rs-card-dark p {
+  color: #CBD5E1;
+  margin: 0;
+  line-height: 1.58;
+  font-size: 0.92rem;
+}
+
+.rs-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin: 1rem 0 1.35rem 0;
+}
+
+.rs-kpi-card {
+  background: var(--rs-white);
+  border: 1px solid var(--rs-border);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+}
+
+.rs-kpi-label {
+  font-size: 0.78rem;
+  color: var(--rs-muted);
+  font-weight: 500;
+  margin-bottom: 0.28rem;
+}
+
+.rs-kpi-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--rs-navy);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.rs-kpi-value.accent {
+  color: var(--rs-red);
+}
+
+.rs-step-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--rs-red);
+  margin-bottom: 0.35rem;
+}
+
+.rs-notif-badge {
+  display: inline-block;
+  background: var(--rs-red);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  margin-left: 0.3rem;
+}
+
+.rs-timeline-item {
+  background: var(--rs-white);
+  border: 1px solid var(--rs-border);
+  border-radius: 12px;
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 0.8rem;
+}
+
+.rs-footer {
+  margin-top: 2.75rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rs-border);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--rs-muted);
+}
+
+.stButton > button {
+  border-radius: 9px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0.5rem 1.1rem;
+}
+
+@media (max-width: 900px) {
+  .rs-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rs-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .rs-hero-heading {
+    font-size: 2rem;
+  }
+}
