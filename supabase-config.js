@@ -1,6 +1,6 @@
-// Paste your Supabase Project URL and anon/public key here.
-// Supabase Dashboard -> Project Settings -> API. Never use the service_role key.
+// Supabase browser configuration. Use only the publishable/anon public key here.
+// Never put a service_role or secret key in frontend code.
 window.RAKTASETU_CONFIG = {
-  url: "https://YOUR-PROJECT-REF.supabase.co",
-  anonKey: "YOUR_SUPABASE_ANON_PUBLIC_KEY"
+  url: "https://odwunxkhpuoidawrbhtr.supabase.co",
+  anonKey: "sb_publishable_MZV7wgpmqWntk1Ar1ayIuQ_qcm9tv4D"
 };
