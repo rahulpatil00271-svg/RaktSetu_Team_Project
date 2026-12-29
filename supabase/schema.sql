@@ -81,7 +81,7 @@ for each row execute procedure public.handle_new_user();
 
 -- Public-to-authenticated donor directory deliberately omits phone numbers.
 -- Donors must contact each other through a separately designed consent flow.
-create or replace view public.donor_directory with (security_invoker = true) as
+create or replace view public.donor_directory with (security_barrier = true) as
 select d.user_id, p.full_name, d.blood_group, d.city, d.area, d.available, d.updated_at
 from public.donor_profiles d join public.profiles p on p.id = d.user_id
 where d.available = true;
