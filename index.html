@@ -50,16 +50,80 @@ body{background:radial-gradient(ellipse at 8% 8%,#ffe5e8 0,transparent 32%),radi
 .rs-typing{display:flex;gap:4px;padding:12px 14px}.rs-typing i{width:6px;height:6px;border-radius:50%;background:#bd5266;animation:typing .9s infinite}.rs-typing i:nth-child(2){animation-delay:.15s}.rs-typing i:nth-child(3){animation-delay:.3s}
 @media(max-width:600px){.rs-chat-launch{right:16px;bottom:16px;width:58px;height:58px}.rs-chat-panel{right:10px;bottom:84px;width:calc(100vw - 20px);height:min(570px,calc(100vh - 105px))}}
 @media(prefers-reduced-motion:reduce){.hero-visual>img,.kicker .dot{animation:none}.step,.feature,.proof-item,.btn{transition:none}}
+
+/* Feature expansion */
+.feature-grid-extra{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.glass-panel{background:rgba(255,255,255,.68);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid #ffffffd9;border-radius:26px;padding:26px;box-shadow:0 18px 48px rgba(74,24,36,.07)}
+.blood-explorer{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.blood-types{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.blood-type{border:1px solid #f0d7dc;border-radius:14px;background:#fff9fa;color:#9e243b;padding:13px 8px;font:800 1.1rem Manrope;cursor:pointer;transition:.2s}
+.blood-type:hover,.blood-type.active{background:#b92540;color:white;transform:translateY(-3px);box-shadow:0 10px 24px #b9254030}
+.blood-info{background:linear-gradient(135deg,#fff0f2,#fff);border:1px solid #f4dce1;border-radius:18px;padding:20px;min-height:160px}
+.blood-info strong{font:800 1.8rem Manrope;color:#b92540}
+.blood-info p{margin:8px 0 0;color:#657083;font-size:.9rem}
+.checklist{display:grid;gap:11px;margin:18px 0}
+.check-row{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid #eee2e4;border-radius:13px;background:#ffffffa8;font-size:.9rem}
+.check-row input{accent-color:#b92540;margin-top:4px;width:17px;height:17px}
+.progress-track{height:8px;border-radius:99px;background:#f1e1e4;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b92540,#ed8293);border-radius:99px;transition:width .3s}
+.feature-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.feature-cta .btn{font-size:.86rem}
+.steps-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.steps-mini article{padding:15px;border-radius:15px;background:#ffffffa8;border:1px solid #f0e3e5}
+.steps-mini b{display:block;color:#b92540;font:800 1.05rem Manrope;margin-bottom:5px}
+.steps-mini span{font-size:.82rem;color:#667085}
+.safety-strip{display:flex;gap:14px;align-items:center;background:linear-gradient(110deg,#2a1e29,#512332);color:#fff;border-radius:22px;padding:20px 23px;margin-top:20px}
+.safety-strip strong{display:block}.safety-strip p{margin:3px 0 0;color:#e4cbd2;font-size:.84rem}
+.scroll-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#b92540,#f18a9a)}
+@media(max-width:800px){.feature-grid-extra,.blood-explorer{grid-template-columns:1fr}.steps-mini{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.blood-type,.progress-fill{transition:none}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="shell nav"><a class="brand" href="#"><img src="raktasetu_logo.svg" alt="">RAKTASETU</a><nav class="links" id="navLinks"><a href="#how">How it works</a><a href="#features">What we offer</a><a href="#map">Explore map</a><a href="#faq">FAQs</a></nav><a class="btn small" href="#join">Be part of it <span>↗</span></a><button class="mobile-toggle" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></header>
+<header class="topbar"><div class="shell nav"><a class="brand" href="#"><img src="raktasetu_logo.svg" alt="">RAKTASETU</a><nav class="links" id="navLinks"><a href="#how" target="_blank" rel="noopener">How it works ↗</a><a href="#features" target="_blank" rel="noopener">What we offer ↗</a><a href="#tools" target="_blank" rel="noopener">Interactive tools ↗</a><a href="#map" target="_blank" rel="noopener">Explore map ↗</a><a href="#faq" target="_blank" rel="noopener">FAQs ↗</a></nav><a class="btn small" href="#join" target="_blank" rel="noopener">Be part of it <span>↗</span></a><button class="mobile-toggle" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></header>
 <main>
-<div class="shell hero"><div class="reveal"><div class="kicker"><span class="dot"></span> Every drop connects a life</div><h1>A little help can make a <em>life-changing</em> difference.</h1><p class="hero-copy">When someone needs blood, the right connection matters. Raktasetu brings willing donors and people seeking help closer together—with care, clarity and consent.</p><div class="cta"><a class="btn" href="#join">🩸 I want to donate</a><a class="btn ghost" href="#join">I need blood <span>→</span></a></div><div class="micro"><b>✓</b> Built around community support and responsible hospital coordination.</div></div><div class="hero-visual reveal"><img src="hero_blood_connection.jpg" alt="Raktasetu illustration showing people connected through blood donation"><div class="float-card"><div class="float-icon">❤️</div><div><strong>One community. Many helping hands.</strong><span>Be there when it matters.</span></div></div></div></div>
+<div class="shell hero"><div class="reveal"><div class="kicker"><span class="dot"></span> Every drop connects a life</div><h1>A little help can make a <em>life-changing</em> difference.</h1><p class="hero-copy">When someone needs blood, the right connection matters. Raktasetu brings willing donors and people seeking help closer together—with care, clarity and consent.</p><div class="cta"><a class="btn" href="#join" target="_blank" rel="noopener">🩸 I want to donate ↗</a><a class="btn ghost" href="#tools" target="_blank" rel="noopener">I need blood ↗</a></div><div class="micro"><b>✓</b> Built around community support and responsible hospital coordination.</div></div><div class="hero-visual reveal"><img src="hero_blood_connection.jpg" alt="Raktasetu illustration showing people connected through blood donation"><div class="float-card"><div class="float-icon">❤️</div><div><strong>One community. Many helping hands.</strong><span>Be there when it matters.</span></div></div></div></div>
 <div class="shell proof"><div class="proof-item"><div class="proof-icon">🫶</div><div><strong>People first</strong><span>Human connection at the centre</span></div></div><div class="proof-item"><div class="proof-icon">🔒</div><div><strong>Consent matters</strong><span>Privacy-led donor discovery</span></div></div><div class="proof-item"><div class="proof-icon">🏥</div><div><strong>Carefully coordinated</strong><span>Professional checks stay essential</span></div></div></div>
 <section id="how"><div class="shell"><div class="section-top"><div><div class="eyebrow">How it works</div><h2>Three steps. One meaningful connection.</h2></div><p>Raktasetu helps people find a starting point. Every donation must be arranged and confirmed through an authorized hospital or blood bank.</p></div><div class="steps"><article class="step"><div class="step-num">01 / JOIN</div><div class="step-icon">👤</div><h3>Create your profile</h3><p>Choose how you want to participate and share only the information needed for the service.</p></article><article class="step"><div class="step-num">02 / CONNECT</div><div class="step-icon">🔎</div><h3>Find the right lead</h3><p>Discover relevant blood requests or consenting donors when the secure platform backend is connected.</p></article><article class="step"><div class="step-num">03 / CONFIRM</div><div class="step-icon">🩺</div><h3>Coordinate with professionals</h3><p>Hospitals and licensed blood banks verify donor eligibility, screening and compatibility.</p></article></div></div></section>
 <div class="feature-band" id="features"><section class="shell"><div class="section-top"><div><div class="eyebrow">A connected ecosystem</div><h2>Support that goes beyond a search.</h2></div><p>Thoughtful tools for donors, patients and people looking for nearby healthcare resources.</p></div><div class="features"><article class="feature"><img src="cartoon_donor.jpg" alt="Donor illustration"><div><span class="tag">FOR DONORS</span><h3>Your choice to help</h3><p>Manage availability, donation history and discovery preferences.</p></div></article><article class="feature"><img src="cartoon_patient.jpg" alt="Patient illustration"><div><span class="tag">FOR PATIENTS</span><h3>Organize a blood request</h3><p>Keep blood group, urgency and hospital coordination details together.</p></div></article><article class="feature"><img src="cartoon_live_map.jpg" alt="Healthcare map illustration"><div><span class="tag">DISCOVERY</span><h3>Explore healthcare nearby</h3><p>Find healthcare resources and consenting donor availability when connected.</p></div></article><article class="feature"><img src="cartoon_ask_raktasetu.jpg" alt="Raktasetu assistant illustration"><div><span class="tag">GUIDANCE</span><h3>Ask Raktasetu</h3><p>Access general educational information and practical next steps—not diagnosis.</p></div></article></div></section></div>
-<section id="map"><div class="shell map-layout"><div class="map-copy"><div class="eyebrow">Explore your area</div><h2>Healthcare is closer than you think.</h2><p class="intro">Explore the Pune region on the map. This is a public map preview—not a live donor map. Donor and patient locations require a secure backend and explicit consent.</p><a class="btn" href="https://www.openstreetmap.org/#map=12/18.5204/73.8567" target="_blank" rel="noopener">Explore Pune map ↗</a></div><div class="map-card"><iframe class="map-frame" title="OpenStreetMap map centered on Pune" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=73.78%2C18.42%2C73.98%2C18.58&amp;layer=mapnik"></iframe><div class="map-note">Map data © OpenStreetMap contributors. No donor or patient data is shown.</div></div></div></section>
+
+<section id="tools">
+ <div class="shell">
+  <div class="section-top"><div><div class="eyebrow">Explore • Learn • Prepare</div><h2>Small tools. Better decisions.</h2></div><p>Helpful educational tools for donors and families. These tools do not determine medical eligibility or blood compatibility.</p></div>
+  <div class="feature-grid-extra">
+   <article class="glass-panel">
+    <div class="eyebrow">Interactive blood group guide</div><h3 style="font:800 1.45rem Manrope;margin:8px 0">Explore the 8 blood types</h3>
+    <p class="intro">Choose a type to learn the ABO and Rh naming basics. This is educational only—not a transfusion matching tool.</p>
+    <div class="blood-explorer" style="margin-top:18px">
+     <div class="blood-types" role="group" aria-label="Select a blood type">
+      <button class="blood-type active" data-blood="A+">A+</button><button class="blood-type" data-blood="A-">A−</button><button class="blood-type" data-blood="B+">B+</button><button class="blood-type" data-blood="B-">B−</button><button class="blood-type" data-blood="AB+">AB+</button><button class="blood-type" data-blood="AB-">AB−</button><button class="blood-type" data-blood="O+">O+</button><button class="blood-type" data-blood="O-">O−</button>
+     </div>
+     <div class="blood-info" aria-live="polite"><strong id="bloodSelected">A+</strong><p id="bloodDescription">A blood type is based on the A antigen and Rh(D) status. A plus sign means Rh(D) positive; a minus sign means Rh(D) negative.</p></div>
+    </div>
+    <p class="disclaimer">Only a licensed blood bank can determine safe transfusion compatibility using required testing and cross-matching.</p>
+   </article>
+   <article class="glass-panel">
+    <div class="eyebrow">Donor preparation</div><h3 style="font:800 1.45rem Manrope;margin:8px 0">A simple preparation checklist</h3>
+    <p class="intro">Use this as a reminder before visiting a donation centre. Staff screening always decides eligibility.</p>
+    <div class="progress-track"><div class="progress-fill" id="prepProgress"></div></div><div id="prepCount" class="disclaimer">0 of 4 reminders checked</div>
+    <div class="checklist">
+     <label class="check-row"><input type="checkbox" class="prep-check"> I have read the donation centre's instructions.</label>
+     <label class="check-row"><input type="checkbox" class="prep-check"> I plan to arrive rested and have eaten as advised.</label>
+     <label class="check-row"><input type="checkbox" class="prep-check"> I will tell staff about medicines, illness and recent travel.</label>
+     <label class="check-row"><input type="checkbox" class="prep-check"> I will follow the staff's aftercare guidance.</label>
+    </div>
+    <div class="disclaimer">Checking these boxes does not mean you are medically eligible to donate.</div>
+   </article>
+  </div>
+  <div class="glass-panel" style="margin-top:20px">
+   <div class="eyebrow">Need blood?</div><h3 style="font:800 1.45rem Manrope;margin:8px 0">A clear path when time matters</h3>
+   <div class="steps-mini"><article><b>01 · Contact</b><span>Speak to the patient's treating hospital or transfusion service first.</span></article><article><b>02 · Confirm</b><span>Ask for the exact component and blood group written by the treating team.</span></article><article><b>03 · Coordinate</b><span>Work with a licensed blood bank for screening, testing and availability.</span></article></div>
+   <div class="feature-cta"><a class="btn" href="dashboard.html" target="_blank" rel="noopener">Open dashboard ↗</a><a class="btn ghost" href="#join" target="_blank" rel="noopener">Create an account ↗</a></div>
+  </div>
+  <div class="safety-strip"><div style="font-size:1.7rem">🚨</div><div><strong>Medical emergency?</strong><p>Do not wait for Raktasetu or Setu. Call 112 in India or go to the nearest emergency department.</p></div></div>
+ </div>
+</section>
+\n<section id="map"><div class="shell map-layout"><div class="map-copy"><div class="eyebrow">Explore your area</div><h2>Healthcare is closer than you think.</h2><p class="intro">Explore the Pune region on the map. This is a public map preview—not a live donor map. Donor and patient locations require a secure backend and explicit consent.</p><a class="btn" href="https://www.openstreetmap.org/#map=12/18.5204/73.8567" target="_blank" rel="noopener">Explore Pune map ↗</a><a class="btn ghost" href="dashboard.html" target="_blank" rel="noopener" style="margin-top:10px">Open donor dashboard ↗</a></div><div class="map-card"><iframe class="map-frame" title="OpenStreetMap map centered on Pune" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=73.78%2C18.42%2C73.98%2C18.58&amp;layer=mapnik"></iframe><div class="map-note">Map data © OpenStreetMap contributors. No donor or patient data is shown.</div></div></div></section>
 <section class="join" id="join"><div class="shell join-grid"><div><div class="eyebrow" style="color:#ff9cab">Be part of the chain</div><h2>When people come together, hope travels further.</h2><p>Take the first step toward a more connected donor community. Find available donors and coordinate blood requests through a shared, authenticated database.</p><div class="join-points"><span>Respect for donor choice and privacy</span><span>Clear hospital and blood-bank coordination</span><span>Community support when it matters</span></div></div><div class="join-card"><div class="auth-tabs"><button type="button" class="auth-tab active" id="showRegister">Create account</button><button type="button" class="auth-tab" id="showLogin">Login</button></div><div id="registerPanel"><h3>Join Raktasetu</h3><p>Create your account with email verification. Your profile will be saved in the shared database.</p><div class="field"><label for="personName">Full name</label><input id="personName" placeholder="Your full name" autocomplete="name"></div><div class="field"><label for="role">Account type</label><select id="role"><option value="donor">Blood donor</option><option value="patient">Looking for blood</option></select></div><div class="field"><label for="email">Email address</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email"></div><div class="field"><label for="password">Password (10+ characters)</label><input id="password" type="password" minlength="10" autocomplete="new-password" placeholder="Create a strong password"></div><button class="btn" id="sendOtp" type="button">Create account</button><div id="otpArea" class="hidden"><div class="field" style="margin-top:14px"><label for="otp">Six-digit email code</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"></div><button class="btn" id="completeRegister" type="button">Verify & create account</button></div></div><div id="loginPanel" class="hidden"><h3>Welcome back</h3><p>Sign in to your Raktasetu account.</p><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@gmail.com"></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div><button class="btn" id="loginButton" type="button">Login →</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div><div class="disclaimer">Your account and records are saved in the shared Supabase database after setup. Never share your password.</div></div></div></section>
 <section id="faq"><div class="shell faq"><div><div class="eyebrow">Good to know</div><h2>Questions, answered.</h2><p class="intro">A few important things to understand before using a donor connection platform.</p></div><div class="faq-list"><details><summary>Does Raktasetu confirm blood compatibility?</summary><p>No. Blood group matching on a platform is only preliminary information. Final compatibility, screening and donor eligibility must be confirmed by authorized blood bank professionals.</p></details><details><summary>Can I see available donors?</summary><p>Signed-in users can browse donor profiles whose owners have explicitly marked themselves available. Exact location and contact details are not published in the directory.</p></details><details><summary>Can I use Raktasetu for a medical emergency?</summary><p>No. Raktasetu is not an emergency service. Contact a hospital or licensed blood bank directly. In India, call 112 for emergency assistance.</p></details><details><summary>Does registration save my account?</summary><p>Accounts and records are stored in the shared Supabase database after the administrator completes the setup. Never share your password.</p></details></div></div></section>
 </main>
@@ -111,4 +175,30 @@ $('loginButton').onclick=async()=>{try{const sb=client(),{data,error}=await sb.a
 </script>
 
 
+
+<script>
+(()=> {
+ const descriptions={
+  "A+":"A positive means the A antigen is present and Rh(D) is positive.",
+  "A-":"A negative means the A antigen is present and Rh(D) is negative.",
+  "B+":"B positive means the B antigen is present and Rh(D) is positive.",
+  "B-":"B negative means the B antigen is present and Rh(D) is negative.",
+  "AB+":"AB positive means both A and B antigens are present and Rh(D) is positive.",
+  "AB-":"AB negative means both A and B antigens are present and Rh(D) is negative.",
+  "O+":"O positive means A and B antigens are absent and Rh(D) is positive.",
+  "O-":"O negative means A and B antigens are absent and Rh(D) is negative."
+ };
+ const selected=document.getElementById('bloodSelected'),description=document.getElementById('bloodDescription');
+ document.querySelectorAll('.blood-type').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.blood-type').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');selected.textContent=btn.dataset.blood;description.textContent=descriptions[btn.dataset.blood];
+ }));
+ const checks=[...document.querySelectorAll('.prep-check')],bar=document.getElementById('prepProgress'),count=document.getElementById('prepCount');
+ const update=()=>{const n=checks.filter(x=>x.checked).length;bar.style.width=(n/checks.length*100)+'%';count.textContent=n+' of '+checks.length+' reminders checked';};
+ checks.forEach(x=>x.addEventListener('change',update));update();
+ const progress=document.createElement('div');progress.className='scroll-progress';document.body.appendChild(progress);
+ const onScroll=()=>{const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%';};
+ addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
 </body></html>
