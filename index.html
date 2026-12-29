@@ -84,6 +84,33 @@ body{background:radial-gradient(ellipse at 8% 8%,#ffe5e8 0,transparent 32%),radi
 .scroll-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:100;background:linear-gradient(90deg,#b92540,#f18a9a)}
 @media(max-width:800px){.feature-grid-extra,.blood-explorer{grid-template-columns:1fr}.steps-mini{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.blood-type,.progress-fill{transition:none}}
+
+/* Friendly polish pass */
+:root{--red:#c32945;--red-dark:#941b31;--ink:#20283a;--muted:#687386}
+body{background-color:#fffaf9;background-image:radial-gradient(ellipse at 12% 10%,#ffe3e8 0,transparent 34%),radial-gradient(ellipse at 90% 42%,#eee8ff 0,transparent 28%),linear-gradient(180deg,#fffaf9,#fff 65%,#fff8f7)}
+.topbar{box-shadow:0 8px 30px #4a182408}
+.links a{padding:9px 11px;border-radius:10px;transition:background .2s,color .2s}
+.links a:hover{background:#fff0f2;color:var(--red)}
+.hero{padding-top:84px;padding-bottom:74px}
+.hero h1{max-width:650px}
+.hero-copy{max-width:510px}
+.hero-visual>img{border-radius:34px;box-shadow:0 28px 80px #571a2b20}
+.btn{min-height:48px;border-radius:15px}
+.btn.ghost:hover{background:#fff2f4;border-color:#efc2cc}
+.proof-item,.step,.feature,.glass-panel,.map-card,.join-card,.faq-list details{border-radius:24px}
+.step,.feature,.proof-item{box-shadow:0 12px 38px #50192809}
+.step:hover,.feature:hover,.proof-item:hover{transform:translateY(-6px);box-shadow:0 24px 55px #50192815}
+section{scroll-margin-top:90px}
+.join-card{padding:30px}
+.field input,.field select{min-height:47px;border-radius:13px}
+.field input:focus,.field select:focus{outline:3px solid #bd263e18}
+.rs-chat-launch{filter:drop-shadow(0 8px 12px #8f1b3530)}
+.rs-chat-panel{border-radius:28px}
+.rs-chat-head{padding:19px}
+.rs-chat-compose input{min-height:46px}
+@media(max-width:850px){.hero{padding-top:56px}.hero-visual>img{height:340px}}
+@media(max-width:650px){.hero{padding-top:38px}.hero h1{font-size:clamp(2.55rem,12vw,3.3rem)}.cta .btn{width:100%}.proof{gap:10px}.feature{align-items:flex-start}.join-card{padding:22px}.rs-chat-launch{clip-path:none;border-radius:50% 50% 48% 48%;width:64px;height:70px}}
+
 </style>
 </head>
 <body>
