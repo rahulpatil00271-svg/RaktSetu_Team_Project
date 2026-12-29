@@ -50,11 +50,17 @@ alter table public.donor_profiles
   add column if not exists service_personnel_verified_at timestamptz,
   add column if not exists profile_visibility boolean not null default true;
 
-alter table public.donor_profiles
-  add constraint donor_approx_latitude_range
-    check (approximate_latitude is null or approximate_latitude between -90 and 90),
-  add constraint donor_approx_longitude_range
-    check (approximate_longitude is null or approximate_longitude between -180 and 180);
+do $
+begin
+  if not exists (select 1 from pg_constraint where conname = 'donor_approx_latitude_range' and conrelid = 'public.donor_profiles'::regclass) then
+    alter table public.donor_profiles add constraint donor_approx_latitude_range
+      check (approximate_latitude is null or approximate_latitude between -90 and 90);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'donor_approx_longitude_range' and conrelid = 'public.donor_profiles'::regclass) then
+    alter table public.donor_profiles add constraint donor_approx_longitude_range
+      check (approximate_longitude is null or approximate_longitude between -180 and 180);
+  end if;
+end $;
 
 create index if not exists donor_profiles_available_group_city_idx
   on public.donor_profiles (blood_group, lower(city))
