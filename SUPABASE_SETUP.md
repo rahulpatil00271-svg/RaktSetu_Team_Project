@@ -45,11 +45,20 @@ The login page now offers email/password, Google sign-in, and phone OTP. The bro
 
 1. In Supabase Dashboard, open **Authentication → Sign In / Providers → Phone** and enable phone authentication.
 2. Configure a supported SMS provider (Twilio, MessageBird, Vonage, or another provider supported by Supabase) and enter its credentials.
-3. Keep the OTP expiry and rate limits restrictive. Configure CAPTCHA and SMS abuse protections before public launch.
-4. Enter phone numbers in international E.164 format, e.g. `+919876543210`.
-5. New phone registrations collect the user's name and account role before sending the OTP. Existing phone login uses `shouldCreateUser: false`, so it cannot silently create an account.
+3. In the Phone provider settings, enable **phone confirmations**. This is required for the signed-in dashboard flow to send an OTP when a Google/email user adds or changes their account phone number. With confirmations disabled, Supabase can update the number without sending a code.
+4. Keep the OTP expiry and rate limits restrictive. Configure CAPTCHA and SMS abuse protections before public launch.
+5. Enter phone numbers in international E.164 format, e.g. `+919876543210`.
+6. New phone registrations collect the user's name and account role before sending the OTP. Existing phone login uses `shouldCreateUser: false`, so it cannot silently create an account.
 
 **Important:** The frontend implementation is committed, but Google OAuth and SMS delivery will not work until the provider credentials are configured in the Supabase Dashboard. SMS delivery may incur charges. Follow India's applicable TRAI/DLT requirements before sending production SMS. Never put Google client secrets or SMS provider credentials in GitHub or browser JavaScript.
+
+### Account verification in the dashboard
+
+- The **Account verification** panel reads email and phone confirmation timestamps directly from the signed-in Supabase Auth user.
+- Users can add or change their account mobile number after Google or email sign-in. Supabase sends a phone-change OTP; the frontend verifies it with the `phone_change` OTP type. The account phone is not the same field as the donor's private contact phone.
+- Users can resend an email signup confirmation from the panel when their signed-in email is still unconfirmed.
+- Donor profile review status is shown separately using `donor_profiles.verification_status`. Only an administrator-managed status can mark a donor profile as reviewed; users cannot self-mark as verified.
+- A verified email or phone and an administrator-reviewed profile are identity/workflow checks, **not** medical eligibility, blood-group compatibility, or proof of a completed donation.
 
 ## Privacy and safety boundaries
 
