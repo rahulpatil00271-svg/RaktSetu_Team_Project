@@ -14,6 +14,10 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 8. In **Authentication → Providers → Email**, enable email/password sign-in and email confirmations. Configure the email provider before inviting real users; the default provider may have sending limits.
 9. Merge the pull request in GitHub. Then go to **Settings → Pages** and publish the branch containing these changes (the PR base is `github-pages-frontend`).
 
+## Database permission compatibility fix
+
+The dashboard reads `donor_profiles.last_donation_date` while loading a signed-in donor profile. The additive migration `20261230084500_raktasetu_donor_profile_date_read_grant.sql` grants authenticated users SELECT access to that one column; row-level security still controls which donor rows they can read. This grant has also been applied to the connected Supabase project.
+
 ## What works after setup
 
 - Email/password account creation with Supabase email confirmation, sign-in and sign-out.
