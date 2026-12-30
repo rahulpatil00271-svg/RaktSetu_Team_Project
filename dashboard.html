@@ -34,23 +34,578 @@ button.ghost:hover{background:#fff1f3}
 .emergency-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 10px}
 .emergency-actions a{display:inline-flex;align-items:center;padding:10px 13px;border-radius:12px;background:#fff;border:1px solid #efd8dd;color:#a51f39;text-decoration:none;font-size:.84rem;font-weight:800}
 .emergency-actions a:hover{background:#ffe9ed}
-</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""></head><body><header class="bar"><div class="shell nav"><a class="brand" href="index.html">🩸 RAKTASETU</a><div><span id="who" class="muted small"></span> <button class="ghost" id="home">Home</button> <button id="logout">Log out</button></div></div></header><main class="shell"><div class="eyebrow">Community dashboard</div><h1 id="welcome">Loading your account…</h1><p class="muted">Connect with consenting donors and organize requests with your community.</p><p id="status" class="status" role="status"></p><div class="grid"><section class="card wide emergency-card"><div class="emergency-head"><div><div class="eyebrow">Need urgent help?</div><h2>Emergency contacts · Pune & PCMC</h2><p class="muted small">If someone is in immediate danger, call emergency services first. Don't wait for this app.</p></div><a class="emergency-call" href="tel:112">☎ Call 112</a></div><div class="emergency-actions"><a href="tel:108">Ambulance 108</a><a href="emergency.html">Hospital directory & map ↗</a><a href="tel:02030717777">Aditya Birla Emergency</a><a href="tel:02067332222">YCM Hospital</a></div><p class="small muted">Live bed availability is not connected. Call the hospital to ask about emergency intake and beds; no reservation is made through Raktasetu.</p></section>
-<section class="card"><div class="eyebrow">Donor profile</div><h2>Manage availability</h2><p class="muted small">Only your name, blood group and approximate area appear in the signed-in donor directory. Your phone number is kept in your private profile and is not displayed.</p><div class="formgrid"><div class="field"><label>Blood group</label><select id="blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>City</label><input id="city" placeholder="e.g. Pune"></div><div class="field"><label>Area (optional)</label><input id="area" placeholder="e.g. Pimpri"></div><div class="field"><label>Phone (private)</label><input id="phone" type="tel" placeholder="Your contact number"></div><div class="field"><label>Last donation date (optional)</label><input id="lastDonation" type="date"></div></div><label class="check"><input type="checkbox" id="available"> I am currently willing to be contacted as an available donor</label><label class="check"><input type="checkbox" id="locationConsent"> I explicitly consent to show an approximate map location (about 1 km precision)</label><button class="ghost" type="button" id="shareLocation">Use my current location</button><p class="small muted" id="locationState">Location is not shared unless you opt in and save.</p><button id="saveDonor">Save donor profile</button><p class="small muted">Availability is voluntary. Hospital staff must confirm eligibility before any donation.</p></section>
-<section class="card"><div class="eyebrow">Blood request</div><h2>Post a request</h2><p class="muted small">Post only with the patient's consent. For urgent needs, contact a hospital or licensed blood bank directly.</p><div class="formgrid"><div class="field"><label>Patient name</label><input id="patientName" placeholder="Name"></div><div class="field"><label>Blood group needed</label><select id="requestBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>Units requested</label><input id="units" type="number" min="1" max="10" value="1"></div><div class="field"><label>Needed by</label><input id="neededBy" type="date"></div><div class="field"><label>Hospital / blood bank</label><input id="hospital" placeholder="Hospital name"></div><div class="field"><label>City</label><input id="requestCity" placeholder="City"></div><div class="field"><label>Area (optional)</label><input id="requestArea" placeholder="Area"></div><div class="field"><label>Contact phone</label><input id="requestPhone" type="tel" placeholder="Contact number"></div></div><div class="field"><label>Notes (optional)</label><textarea id="notes" placeholder="Only relevant coordination details"></textarea></div><button id="postRequest">Publish request</button></section>
+
+/* Live data tiles and restrained 3D interaction */
+.stats-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat-card{min-width:0;background:linear-gradient(145deg,#fff,#fff5f6);border:1px solid #f1dfe3;border-radius:19px;padding:17px 19px;box-shadow:0 12px 28px #5019280b}
+.stat-card span{display:block;color:var(--muted);font-size:.78rem;font-weight:800;letter-spacing:.04em}
+.stat-card strong{display:block;color:var(--red);font:800 clamp(1.6rem,3vw,2.3rem) Manrope;line-height:1.2;margin:5px 0}
+.stat-card small{color:var(--muted);font-size:.72rem}
+.card{transform-style:preserve-3d;will-change:transform}
+.card.tilt-enabled{transition:transform .18s ease,box-shadow .25s}
+.card.tilt-enabled:hover{transform:perspective(1050px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-3px)}
+.unread-count{display:inline-block;vertical-align:middle;margin-left:5px;padding:4px 9px;border-radius:99px;background:#ffe5e9;color:#a51f39;font:800 .68rem "DM Sans",sans-serif;letter-spacing:0}
+.notification-item{border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:9px;background:#fff}
+.notification-item.unread{border-color:#e8aeb9;background:#fff7f8}
+.notification-item p{margin:4px 0;color:var(--muted);font-size:.85rem}
+.notification-item small{color:var(--muted);font-size:.72rem}
+.request-urgent{background:#fff2dc;color:#8a4d00}
+.request-critical{background:#ffe4e8;color:#a01832}
+.request-normal{background:#f1f3f7;color:#596579}
+.sub-action{min-height:34px!important;padding:7px 10px!important;font-size:.76rem!important;border-radius:10px!important;margin:6px 6px 0 0}
+.action-danger{background:#fff!important;color:#a51f39!important;border:1px solid #efcbd2!important}
+.contact-reveal{background:#eff8f2;border:1px solid #d4ebdc;color:#245d3c;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.82rem}
+.response-row{padding:11px 0;border-top:1px solid var(--line)}
+.response-row:first-child{border-top:0}
+.hospital-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.hospital-actions a{display:inline-flex;text-decoration:none;background:#fff1f3;color:#9e1f38;border:1px solid #f0d6dc;border-radius:10px;padding:7px 10px;font-size:.76rem;font-weight:800}
+.status.error{background:#fff0f2;color:#a01832}
+.status.info{background:#eef4ff;color:#2d4d83}
+@media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:13px}.stat-card small{font-size:.68rem}}
+@media(prefers-reduced-motion:reduce){.card,.item,button{transition:none!important}.card.tilt-enabled:hover,.item:hover,button:hover{transform:none!important}}
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""></head><body><header class="bar"><div class="shell nav"><a class="brand" href="index.html">🩸 RAKTASETU</a><div><span id="who" class="muted small"></span> <button class="ghost" id="home">Home</button> <button id="logout">Log out</button></div></div></header><main class="shell"><div class="eyebrow">Community dashboard</div><h1 id="welcome">Loading your account…</h1><p class="muted">Connect with consenting donors and organize requests with your community.</p><p id="status" class="status" role="status" aria-live="polite"></p><div class="grid"><div class="stats-grid wide" aria-label="Live community statistics"><article class="stat-card"><span>Available donors</span><strong id="statDonors">—</strong><small>Consenting community members</small></article><article class="stat-card"><span>Open requests</span><strong id="statRequests">—</strong><small>Currently seeking blood</small></article><article class="stat-card"><span>Your requests</span><strong id="statMine">—</strong><small>Requests you have posted</small></article><article class="stat-card"><span>Your donations</span><strong id="statDonations">—</strong><small>Self-recorded donations</small></article></div><section class="card wide emergency-card"><div class="emergency-head"><div><div class="eyebrow">Need urgent help?</div><h2>Emergency contacts · Pune & PCMC</h2><p class="muted small">If someone is in immediate danger, call emergency services first. Don't wait for this app.</p></div><a class="emergency-call" href="tel:112">☎ Call 112</a></div><div class="emergency-actions"><a href="tel:108">Ambulance 108</a><a href="emergency.html">Hospital directory & map ↗</a><a href="tel:02030717777">Aditya Birla Emergency</a><a href="tel:02067332222">YCM Hospital</a></div><p class="small muted">Live bed availability is not connected. Call the hospital to ask about emergency intake and beds; no reservation is made through Raktasetu.</p></section>
+<section class="card" id="donorProfileCard"><div class="eyebrow">Donor profile</div><h2>Manage availability</h2><p class="muted small">Only your name, blood group and approximate area appear in the signed-in donor directory. Your phone number is kept in your private profile and is not displayed.</p><div class="formgrid"><div class="field"><label>Blood group</label><select id="blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>City</label><input id="city" placeholder="e.g. Pune"></div><div class="field"><label>Area (optional)</label><input id="area" placeholder="e.g. Pimpri"></div><div class="field"><label>Phone (private)</label><input id="phone" type="tel" placeholder="Your contact number"></div><div class="field"><label>Last donation date (optional)</label><input id="lastDonation" type="date"></div></div><label class="check"><input type="checkbox" id="available"> I am currently willing to be contacted as an available donor</label><label class="check"><input type="checkbox" id="locationConsent"> I explicitly consent to show an approximate map location (about 1 km precision)</label><button class="ghost" type="button" id="shareLocation">Use my current location</button><p class="small muted" id="locationState">Location is not shared unless you opt in and save.</p><button id="saveDonor">Save donor profile</button><p class="small muted">Availability is voluntary. Hospital staff must confirm eligibility before any donation.</p></section>
+<section class="card"><div class="eyebrow">Blood request</div><h2>Post a request</h2><p class="muted small">Post only with the patient's consent. For urgent needs, contact a hospital or licensed blood bank directly.</p><div class="formgrid"><div class="field"><label>Patient name</label><input id="patientName" placeholder="Name"></div><div class="field"><label>Blood group needed</label><select id="requestBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>Units requested</label><input id="units" type="number" min="1" max="10" value="1"></div><div class="field"><label>Needed by</label><input id="neededBy" type="date"></div><div class="field"><label>Urgency</label><select id="requestUrgency"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="critical">Critical</option></select></div><div class="field"><label>Hospital / blood bank</label><input id="hospital" placeholder="Hospital name"></div><div class="field"><label>City</label><input id="requestCity" placeholder="City"></div><div class="field"><label>Area (optional)</label><input id="requestArea" placeholder="Area"></div><div class="field"><label>Contact phone</label><input id="requestPhone" type="tel" placeholder="Contact number"></div></div><div class="field"><label>Notes (optional)</label><textarea id="notes" placeholder="Only relevant coordination details"></textarea></div><button id="postRequest">Publish request</button></section>
 <section class="card"><div class="row"><div><div class="eyebrow">Donor directory</div><h2>Available donors</h2></div><button class="ghost" id="refreshDonors">Refresh</button></div><div class="formgrid"><div class="field"><label>Filter blood group</label><select id="filterBlood"><option value="">All groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label>Filter city</label><input id="filterCity" placeholder="Any city"></div></div><div class="map-tools"><button class="ghost" id="showDonorList" type="button">List view</button><button class="ghost" id="showDonorMap" type="button">Map view</button></div><div id="donors"><p class="empty">Loading donor directory…</p></div><div class="map-wrap hidden" id="donorMapWrap"><div id="donorMap" role="region" aria-label="Approximate consenting donor map"></div></div><p class="map-privacy">Only donors who explicitly opt in appear. Map points are rounded and do not show home addresses or contact details.</p></section>
-<section class="card"><div class="row"><div><div class="eyebrow">Community requests</div><h2>Open blood requests</h2></div><button class="ghost" id="refreshRequests">Refresh</button></div><div id="requests"><p class="empty">Loading requests…</p></div></section>
-<section class="card wide"><div class="eyebrow">Your activity</div><h2>My requests</h2><div id="myRequests"><p class="empty">Loading…</p></div></section></div><div class="notice"><b>Medical safety and privacy:</b> Raktasetu is a community coordination tool, not a blood bank or emergency service. Donor eligibility, screening and compatibility must be confirmed by authorized medical professionals. Do not post sensitive medical reports or identity documents. The directory shows approximate area only; it does not expose donor phone numbers.</div></main>
+<section class="card" id="requestFeed"><div class="row"><div><div class="eyebrow">Community requests</div><h2>Open blood requests</h2></div><button class="ghost" id="refreshRequests">Refresh</button></div><div id="requests"><p class="empty">Loading requests…</p></div></section><section class="card" id="hospitalCard"><div class="row"><div><div class="eyebrow">Trusted directory</div><h2>Verified hospitals & blood banks</h2></div><button class="ghost" id="refreshHospitals">Refresh</button></div><div class="field"><label>Filter by city</label><input id="hospitalCityFilter" placeholder="e.g. Pune"></div><div id="hospitals"><p class="empty">Loading verified facilities…</p></div><p class="small muted">Only facilities reviewed and published by a trusted administrator appear here. Call to confirm current services and bed availability.</p></section>
+<section class="card"><div class="row"><div><div class="eyebrow">Live alerts</div><h2>Notifications <span class="unread-count" id="unreadCount">0 unread</span></h2></div><button class="ghost" id="refreshNotifications">Refresh</button></div><div id="notifications"><p class="empty">Loading notifications…</p></div><p class="small muted">New request matches and donor response decisions appear here while you are signed in.</p></section><section class="card" id="donationCard"><div class="eyebrow">Your impact</div><h2>Donation history</h2><p class="small muted">Add genuine donations you have made. Entries are marked self-reported and are not medical eligibility certificates.</p><div class="formgrid"><div class="field"><label>Donation date</label><input id="donationDate" type="date"></div><div class="field"><label>Blood bank / hospital</label><input id="donationFacility" placeholder="Facility name"></div><div class="field"><label>City</label><input id="donationCity" placeholder="City"></div><div class="field"><label>Units (as recorded by facility)</label><input id="donationUnits" type="number" min="1" max="3" value="1"></div></div><div class="field"><label>Note (optional)</label><input id="donationNotes" maxlength="300" placeholder="Optional personal note"></div><button id="addDonation">Save donation record</button><div id="donationHistory"><p class="empty">Loading your records…</p></div></section><section class="card wide"><div class="eyebrow">Your activity</div><h2>My requests & donor responses</h2><div id="myRequests"><p class="empty">Loading…</p></div></section></div><div class="notice"><b>Medical safety and privacy:</b> Raktasetu is a community coordination tool, not a blood bank or emergency service. Donor eligibility, screening and compatibility must be confirmed by authorized medical professionals. Do not post sensitive medical reports or identity documents. The directory shows approximate area only; it does not expose donor phone numbers.</div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
-const $=id=>document.getElementById(id);let sb,user,profile,map,donorMarkers=[],sharedCoordinates=null;
-function say(t){$('status').textContent=t}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadDonors(){const group=$('filterBlood').value,city=$('filterCity').value.trim();let q=sb.from('donor_directory').select('user_id,full_name,blood_group,city,area,updated_at').order('updated_at',{ascending:false}).limit(100);if(group)q=q.eq('blood_group',group);if(city)q=q.ilike('city','%'+city+'%');const {data,error}=await q;if(error)throw error;$('donors').innerHTML=data.length?data.map(d=>'<article class="item"><div class="row"><strong>'+esc(d.full_name)+'</strong><span class="tag">'+esc(d.blood_group)+'</span></div><div class="muted small">'+esc(d.area?d.area+', ':'')+esc(d.city)+'</div><div class="muted small">Marked available · '+new Date(d.updated_at).toLocaleDateString()+'</div></article>').join(''):'<p class="empty">No donors currently marked available for these filters.</p>'}
-async function loadDonorMap(){if(!window.L)throw new Error('Map library could not be loaded.');const group=$('filterBlood').value,city=$('filterCity').value.trim();let q=sb.from('donor_map_directory').select('user_id,full_name,blood_group,city,area,latitude,longitude,verification_status,updated_at').limit(250);if(group)q=q.eq('blood_group',group);if(city)q=q.ilike('city','%'+city+'%');const {data,error}=await q;if(error)throw error;if(!map){map=L.map('donorMap').setView([18.5204,73.8567],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map)}donorMarkers.forEach(m=>map.removeLayer(m));donorMarkers=[];data.forEach(d=>{const m=L.marker([d.latitude,d.longitude]).addTo(map).bindPopup('<strong>'+esc(d.full_name)+'</strong><br>'+esc(d.blood_group)+' · '+esc(d.area||d.city)+'<br>Approximate location · '+esc(d.verification_status));donorMarkers.push(m)});if(donorMarkers.length){const groupLayer=L.featureGroup(donorMarkers);map.fitBounds(groupLayer.getBounds().pad(.18),{maxZoom:13})}else map.setView([18.5204,73.8567],11);setTimeout(()=>map.invalidateSize(),80)}
-async function loadRequests(){const {data,error}=await sb.from('blood_requests').select('id,created_by,patient_name,blood_group,units,hospital,city,area,needed_by,contact_phone,notes,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(100);if(error)throw error;$('requests').innerHTML=data.length?data.map(r=>'<article class="item"><div class="row"><strong>'+esc(r.patient_name)+'</strong><span class="tag">'+esc(r.blood_group)+' · '+r.units+' unit(s)</span></div><div>'+esc(r.hospital)+' · '+esc(r.area?r.area+', ':'')+esc(r.city)+'</div><div class="muted small">Needed by '+esc(r.needed_by)+' · Contact: '+esc(r.contact_phone)+'</div><div class="muted small">'+esc(r.notes||'No extra notes')+'</div>'+(r.created_by===user.id?'<button class="ghost" data-close="'+r.id+'" style="margin-top:8px">Mark fulfilled</button>':'')+'</article>').join(''):'<p class="empty">No open requests yet.</p>';$('requests').querySelectorAll('[data-close]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('blood_requests').update({status:'fulfilled'}).eq('id',b.dataset.close).eq('created_by',user.id);if(error)return say(error.message);say('Request updated.');await loadRequests();await loadMine()})}
-async function loadMine(){const {data,error}=await sb.from('blood_requests').select('id,patient_name,blood_group,units,hospital,city,needed_by,status,created_at').eq('created_by',user.id).order('created_at',{ascending:false}).limit(50);if(error)throw error;$('myRequests').innerHTML=data.length?data.map(r=>'<article class="item"><div class="row"><strong>'+esc(r.patient_name)+' · '+esc(r.blood_group)+'</strong><span class="tag">'+esc(r.status)+'</span></div><div class="muted small">'+esc(r.hospital)+' · '+esc(r.city)+' · '+esc(r.needed_by)+'</div></article>').join(''):'<p class="empty">You have not posted any requests.</p>'}
-async function init(){const cfg=window.RAKTASETU_CONFIG||{};if(!cfg.url||cfg.url.includes('YOUR-PROJECT')||!cfg.anonKey||cfg.anonKey.includes('YOUR_SUPABASE'))throw new Error('Supabase is not configured. Complete SUPABASE_SETUP.md first.');sb=window.supabase.createClient(cfg.url,cfg.anonKey);const {data,error}=await sb.auth.getUser();if(error||!data.user){location.href='index.html#join';return}user=data.user;const p=await sb.from('profiles').select('full_name,role').eq('id',user.id).single();if(p.error)throw p.error;profile=p.data;$('welcome').textContent='Welcome, '+profile.full_name+'.';$('who').textContent=user.email+' · '+profile.role;if(profile.role==='patient')document.querySelector('.card').classList.add('hidden');const donor=await sb.from('donor_profiles').select('*').eq('user_id',user.id).maybeSingle();if(donor.data){$('blood').value=donor.data.blood_group;$('city').value=donor.data.city;$('area').value=donor.data.area||'';$('phone').value=donor.data.contact_phone||'';$('available').checked=donor.data.available;$('lastDonation').value=donor.data.last_donation_date||'';$('locationConsent').checked=!!donor.data.location_sharing_consent;if(donor.data.approximate_latitude!=null&&donor.data.approximate_longitude!=null)sharedCoordinates={latitude:donor.data.approximate_latitude,longitude:donor.data.approximate_longitude};$('locationState').textContent=$('locationConsent').checked?'Approximate location sharing is enabled.':'Location is not shared.'}await Promise.all([loadDonors(),loadRequests(),loadMine()])}
-$('saveDonor').onclick=async()=>{try{if(profile.role!=='donor')throw new Error('Only donor accounts can publish donor availability.');const consent=$('locationConsent').checked;if(consent&&!sharedCoordinates)throw new Error('Choose Use my current location before enabling map sharing.');const row={user_id:user.id,blood_group:$('blood').value,city:$('city').value.trim(),area:$('area').value.trim()||null,contact_phone:$('phone').value.trim()||null,available:$('available').checked,last_donation_date:$('lastDonation').value||null,location_sharing_consent:consent,approximate_latitude:consent?sharedCoordinates.latitude:null,approximate_longitude:consent?sharedCoordinates.longitude:null,updated_at:new Date().toISOString()};if(!row.city)throw new Error('Enter your city.');const {error}=await sb.from('donor_profiles').upsert(row,{onConflict:'user_id'});if(error)throw error;say('Donor profile saved to the shared database.');await loadDonors();if(!$('donorMapWrap').classList.contains('hidden'))await loadDonorMap()}catch(e){say(e.message)}};
-$('postRequest').onclick=async()=>{try{const row={created_by:user.id,patient_name:$('patientName').value.trim(),blood_group:$('requestBlood').value,units:Number($('units').value),hospital:$('hospital').value.trim(),city:$('requestCity').value.trim(),area:$('requestArea').value.trim()||null,needed_by:$('neededBy').value,contact_phone:$('requestPhone').value.trim(),notes:$('notes').value.trim()||null};if(!row.patient_name||!row.hospital||!row.city||!row.needed_by||!row.contact_phone)throw new Error('Complete patient, hospital, city, date and contact fields.');const {error}=await sb.from('blood_requests').insert(row);if(error)throw error;say('Blood request published.');['patientName','hospital','requestCity','requestArea','requestPhone','notes'].forEach(id=>$(id).value='');await Promise.all([loadRequests(),loadMine()])}catch(e){say(e.message)}};
-$('refreshDonors').onclick=()=>loadDonors().catch(e=>say(e.message));$('showDonorList').onclick=()=>{$('donors').classList.remove('hidden');$('donorMapWrap').classList.add('hidden')};$('showDonorMap').onclick=()=>{$('donors').classList.add('hidden');$('donorMapWrap').classList.remove('hidden');loadDonorMap().catch(e=>say(e.message))};$('shareLocation').onclick=()=>{if(!$('locationConsent').checked){say('Tick the explicit location-sharing consent box first.');return}if(!navigator.geolocation){say('Location is not supported by this browser.');return}navigator.geolocation.getCurrentPosition(pos=>{sharedCoordinates={latitude:Number(pos.coords.latitude.toFixed(2)),longitude:Number(pos.coords.longitude.toFixed(2))};$('locationState').textContent='Approximate location captured. Save your profile to publish it.';say('Approximate coordinates captured and rounded. Save your profile to apply consent.')},err=>say('Could not get location: '+err.message),{enableHighAccuracy:false,timeout:10000,maximumAge:60000})};$('refreshRequests').onclick=()=>loadRequests().catch(e=>say(e.message));$('filterBlood').onchange=()=>loadDonors().catch(e=>say(e.message));$('filterCity').onchange=()=>{loadDonors().catch(e=>say(e.message));if(!$('donorMapWrap').classList.contains('hidden'))loadDonorMap().catch(e=>say(e.message))};$('filterBlood').addEventListener('change',()=>{if(!$('donorMapWrap').classList.contains('hidden'))loadDonorMap().catch(e=>say(e.message))});$('locationConsent').onchange=()=>{if(!$('locationConsent').checked){sharedCoordinates=null;$('locationState').textContent='Location sharing will be disabled when you save.'}};$('home').onclick=()=>location.href='index.html';$('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.href='index.html'};
-init().catch(e=>say(e.message));
+
+const $=id=>document.getElementById(id);
+let sb,user,profile,map,donorMarkers=[],sharedCoordinates=null,donorProfileExists=false,realtimeChannel=null;
+
+function say(message,type="success"){
+  const el=$("status");
+  if(!el)return;
+  el.textContent=message||"";
+  el.className="status "+(type==="error"?"error":type==="info"?"info":"");
+}
+function esc(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function dateLabel(value){
+  if(!value)return "Not specified";
+  const d=new Date(value.length===10?value+"T00:00:00":value);
+  return Number.isNaN(d.getTime())?esc(value):d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
+function phoneLink(value){
+  const phone=String(value||"").replace(/[^0-9+]/g,"");
+  return phone?'<a href="tel:'+esc(phone)+'">'+esc(value)+'</a>':"Not provided";
+}
+function empty(message){return '<p class="empty">'+esc(message)+'</p>';}
+
+async function loadDonors(){
+  const group=$("filterBlood").value,city=$("filterCity").value.trim();
+  let query=sb.from("donor_directory").select("user_id,full_name,blood_group,city,area,updated_at")
+    .order("updated_at",{ascending:false}).limit(100);
+  if(group)query=query.eq("blood_group",group);
+  if(city)query=query.ilike("city","%"+city+"%");
+  const {data,error}=await query;
+  if(error)throw error;
+  $("donors").innerHTML=(data||[]).length?(data||[]).map(d=>
+    '<article class="item"><div class="row"><strong>'+esc(d.full_name)+'</strong><span class="tag">'+esc(d.blood_group)+'</span></div>'+
+    '<div class="muted small">'+esc(d.area?d.area+", ":"")+esc(d.city)+'</div>'+
+    '<div class="muted small">Available · updated '+dateLabel(d.updated_at)+'</div></article>'
+  ).join(""):empty("No donors currently marked available for these filters.");
+}
+
+async function loadDonorMap(){
+  if(!window.L)throw new Error("Map library could not be loaded. Refresh the page or use list view.");
+  const group=$("filterBlood").value,city=$("filterCity").value.trim();
+  let query=sb.from("donor_map_directory")
+    .select("user_id,full_name,blood_group,city,area,latitude,longitude,verification_status,updated_at").limit(250);
+  if(group)query=query.eq("blood_group",group);
+  if(city)query=query.ilike("city","%"+city+"%");
+  const {data,error}=await query;
+  if(error)throw error;
+  if(!map){
+    map=L.map("donorMap").setView([18.5204,73.8567],11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      attribution:"&copy; OpenStreetMap contributors",maxZoom:19
+    }).addTo(map);
+  }
+  donorMarkers.forEach(marker=>map.removeLayer(marker));
+  donorMarkers=[];
+  (data||[]).forEach(d=>{
+    const marker=L.marker([d.latitude,d.longitude]).addTo(map).bindPopup(
+      "<strong>"+esc(d.full_name)+"</strong><br>"+esc(d.blood_group)+" · "+esc(d.area||d.city)+
+      "<br>Approximate location · "+esc(d.verification_status||"unverified")
+    );
+    donorMarkers.push(marker);
+  });
+  if(donorMarkers.length)map.fitBounds(L.featureGroup(donorMarkers).getBounds().pad(.18),{maxZoom:13});
+  else map.setView([18.5204,73.8567],11);
+  window.setTimeout(()=>map.invalidateSize(),100);
+}
+
+async function getPrivateRequestMap(requestIds){
+  const ids=Array.from(new Set(requestIds.filter(Boolean)));
+  if(!ids.length)return new Map();
+  const {data,error}=await sb.from("blood_request_private")
+    .select("request_id,owner_id,patient_name,contact_phone,private_notes").in("request_id",ids);
+  if(error)throw error;
+  return new Map((data||[]).map(row=>[row.request_id,row]));
+}
+function responseByRequest(rows,requestId){
+  return (rows||[]).find(row=>row.request_id===requestId&&row.donor_id===user.id);
+}
+function urgencyBadge(urgency){
+  const level=String(urgency||"normal").toLowerCase();
+  const cls=level==="critical"?"request-critical":level==="urgent"?"request-urgent":"request-normal";
+  return '<span class="tag '+cls+'">'+esc(level.toUpperCase())+'</span>';
+}
+
+async function loadRequests(){
+  const columns="id,created_by,blood_group,units,hospital,city,area,needed_by,status,created_at,urgency,fulfilled_at,updated_at";
+  const {data,error}=await sb.from("blood_requests").select(columns)
+    .eq("status","open").order("needed_by",{ascending:true}).limit(100);
+  if(error)throw error;
+  const requests=data||[];
+  if(!requests.length){
+    $("requests").innerHTML=empty("No open requests at the moment. Check again later.");
+    await loadStats();
+    return;
+  }
+  const ids=requests.map(row=>row.id);
+  const {data:responseRows,error:responseError}=await sb.from("request_responses")
+    .select("id,request_id,donor_id,status,message,created_at,updated_at").in("request_id",ids);
+  if(responseError)throw responseError;
+  const responses=responseRows||[];
+  const privateIds=requests.filter(row=>row.created_by===user.id).map(row=>row.id);
+  responses.filter(row=>row.donor_id===user.id&&row.status==="accepted").forEach(row=>privateIds.push(row.request_id));
+  const privateMap=await getPrivateRequestMap(privateIds);
+  const rank={critical:0,urgent:1,normal:2};
+  requests.sort((a,b)=>(rank[a.urgency||"normal"]-rank[b.urgency||"normal"])||
+    String(a.needed_by||"").localeCompare(String(b.needed_by||"")));
+  $("requests").innerHTML=requests.map(row=>{
+    const owner=row.created_by===user.id;
+    const ownResponse=responseByRequest(responses,row.id);
+    const privateInfo=privateMap.get(row.id);
+    let privateHTML="";
+    if(privateInfo&&(owner||(ownResponse&&ownResponse.status==="accepted"))){
+      privateHTML='<div class="contact-reveal"><b>Private request details</b><br>Patient: '+esc(privateInfo.patient_name||"Not shared")+
+        '<br>Contact: '+phoneLink(privateInfo.contact_phone)+
+        (privateInfo.private_notes?'<br>Note: '+esc(privateInfo.private_notes):"")+'</div>';
+    }else if(!owner){
+      privateHTML='<p class="small muted">Patient name and phone are shared only with the request owner and donors whose offers are accepted.</p>';
+    }
+    let actions="";
+    if(owner){
+      actions='<button class="ghost sub-action" data-close="'+esc(row.id)+'">Mark fulfilled</button>';
+    }else if(profile.role==="donor"){
+      if(ownResponse&&ownResponse.status==="pending"){
+        actions='<p class="small muted">Your offer is awaiting the request owner.</p><button class="ghost action-danger sub-action" data-withdraw="'+esc(ownResponse.id)+'">Withdraw offer</button>';
+      }else if(ownResponse&&ownResponse.status==="accepted"){
+        actions='<span class="tag">Your offer accepted</span>';
+      }else if(ownResponse){
+        actions='<p class="small muted">Your response: '+esc(ownResponse.status)+'.</p>';
+      }else{
+        actions='<div class="field" style="margin-top:10px"><input type="text" maxlength="180" data-offer-message="'+esc(row.id)+'" placeholder="Optional note for the request owner"></div><button class="sub-action" data-offer="'+esc(row.id)+'">Offer to help</button>';
+      }
+    }
+    return '<article class="item"><div class="row"><strong>'+esc(row.blood_group)+' · '+Number(row.units||1)+' unit(s)</strong>'+urgencyBadge(row.urgency)+'</div>'+
+      '<div><b>'+esc(row.hospital)+'</b> · '+esc(row.area?row.area+", ":"")+esc(row.city)+'</div>'+
+      '<div class="muted small">Needed by '+dateLabel(row.needed_by)+'</div>'+
+      (owner?'<div class="small muted">Your request</div>':"")+privateHTML+actions+'</article>';
+  }).join("");
+
+  $("requests").querySelectorAll("[data-close]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("blood_requests").update({status:"fulfilled"})
+        .eq("id",button.dataset.close).eq("created_by",user.id);
+      if(error)throw error;
+      say("Request marked fulfilled.");
+      await Promise.all([loadRequests(),loadMine(),loadStats()]);
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+  $("requests").querySelectorAll("[data-offer]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      if(!donorProfileExists)throw new Error("Complete and save your donor profile before offering to help.");
+      const requestId=button.dataset.offer;
+      const messageInput=Array.from($("requests").querySelectorAll("[data-offer-message]"))
+        .find(input=>input.dataset.offerMessage===requestId);
+      const message=messageInput?messageInput.value.trim():"";
+      const {error}=await sb.from("request_responses").insert({
+        request_id:requestId,donor_id:user.id,status:"pending",message:message||null
+      });
+      if(error)throw error;
+      say("Your offer was sent to the request owner.");
+      await Promise.all([loadRequests(),loadMine(),loadNotifications()]);
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+  $("requests").querySelectorAll("[data-withdraw]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("request_responses").update({status:"withdrawn"})
+        .eq("id",button.dataset.withdraw).eq("donor_id",user.id).eq("status","pending");
+      if(error)throw error;
+      say("Your offer was withdrawn.");
+      await loadRequests();
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+  await loadStats();
+}
+
+async function loadMine(){
+  const columns="id,created_by,blood_group,units,hospital,city,area,needed_by,status,created_at,urgency,fulfilled_at,updated_at";
+  const {data,error}=await sb.from("blood_requests").select(columns)
+    .eq("created_by",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  const requests=data||[];
+  if(!requests.length){
+    $("myRequests").innerHTML=empty("You have not posted any requests yet.");
+    await loadStats();
+    return;
+  }
+  const ids=requests.map(row=>row.id);
+  const [privateMap,responsesResult]=await Promise.all([
+    getPrivateRequestMap(ids),
+    sb.from("request_responses").select("id,request_id,donor_id,status,message,created_at").in("request_id",ids)
+  ]);
+  if(responsesResult.error)throw responsesResult.error;
+  const responses=responsesResult.data||[];
+  const donorIds=Array.from(new Set(responses.map(row=>row.donor_id)));
+  let names=new Map();
+  if(donorIds.length){
+    const {data:profiles,error:profilesError}=await sb.from("profiles").select("id,full_name").in("id",donorIds);
+    if(profilesError)throw profilesError;
+    names=new Map((profiles||[]).map(row=>[row.id,row.full_name]));
+  }
+  $("myRequests").innerHTML=requests.map(row=>{
+    const p=privateMap.get(row.id);
+    const ownResponses=responses.filter(response=>response.request_id===row.id);
+    const responseHTML=ownResponses.length?ownResponses.map(response=>{
+      const state=String(response.status||"pending");
+      const controls=state==="pending"?
+        '<button class="sub-action" data-accept="'+esc(response.id)+'" data-request="'+esc(row.id)+'">Accept donor</button>'+
+        '<button class="ghost action-danger sub-action" data-decline="'+esc(response.id)+'">Decline</button>':"";
+      return '<div class="response-row"><div class="row"><b>'+esc(names.get(response.donor_id)||"Community donor")+'</b><span class="tag">'+esc(state)+'</span></div>'+
+        (response.message?'<p class="small muted">'+esc(response.message)+'</p>':"")+controls+'</div>';
+    }).join(""):empty("No donor offers yet.");
+    return '<article class="item"><div class="row"><strong>'+esc(p?.patient_name||"Your request")+' · '+esc(row.blood_group)+'</strong><span class="tag">'+esc(row.status)+'</span></div>'+
+      '<div>'+esc(row.hospital)+' · '+esc(row.area?row.area+", ":"")+esc(row.city)+' · '+dateLabel(row.needed_by)+'</div>'+
+      (p?'<div class="small muted">Private contact: '+phoneLink(p.contact_phone)+'</div>':"")+
+      '<div class="small muted" style="margin-top:10px">Donor responses</div>'+responseHTML+'</article>';
+  }).join("");
+  $("myRequests").querySelectorAll("[data-accept]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("request_responses").update({status:"accepted"})
+        .eq("id",button.dataset.accept).eq("request_id",button.dataset.request).eq("status","pending");
+      if(error)throw error;
+      say("Donor accepted. They have been notified and can now view your request contact details.");
+      await Promise.all([loadMine(),loadRequests(),loadNotifications()]);
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+  $("myRequests").querySelectorAll("[data-decline]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("request_responses").update({status:"declined"})
+        .eq("id",button.dataset.decline).eq("status","pending");
+      if(error)throw error;
+      say("Donor response declined.");
+      await Promise.all([loadMine(),loadRequests(),loadNotifications()]);
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+  await loadStats();
+}
+
+async function loadHospitals(){
+  const city=$("hospitalCityFilter").value.trim();
+  let query=sb.from("hospitals")
+    .select("id,name,address,city,area,phone,emergency_phone,website,latitude,longitude")
+    .eq("published",true).eq("verified",true).order("name",{ascending:true}).limit(50);
+  if(city)query=query.ilike("city","%"+city+"%");
+  const {data,error}=await query;
+  if(error)throw error;
+  const facilities=data||[];
+  $("hospitals").innerHTML=facilities.length?facilities.map(h=>{
+    const place=encodeURIComponent(h.name+" "+h.address+" "+h.city);
+    const phone=h.emergency_phone||h.phone;
+    const call=phone?'<a href="tel:'+esc(String(phone).replace(/[^0-9+]/g,""))+'">Call facility</a>':"";
+    const site=h.website&&String(h.website).startsWith("https://")?
+      '<a href="'+esc(h.website)+'" target="_blank" rel="noopener noreferrer">Website</a>':"";
+    return '<article class="item"><div class="row"><strong>'+esc(h.name)+'</strong><span class="tag">Verified</span></div>'+
+      '<div class="muted small">'+esc(h.address)+' · '+esc(h.area?h.area+", ":"")+esc(h.city)+'</div>'+
+      '<div class="hospital-actions">'+call+site+'<a href="https://www.openstreetmap.org/search?query='+place+'" target="_blank" rel="noopener noreferrer">Map / directions</a></div></article>';
+  }).join(""):empty("No verified facilities have been published yet. We do not display unverified or invented listings.");
+}
+
+async function loadDonations(){
+  if(profile.role!=="donor")return;
+  const {data,error}=await sb.from("donation_history")
+    .select("id,donation_date,blood_bank_or_hospital,city,units,notes,created_at")
+    .eq("donor_id",user.id).order("donation_date",{ascending:false}).limit(30);
+  if(error)throw error;
+  $("donationHistory").innerHTML=(data||[]).length?(data||[]).map(row=>
+    '<article class="item"><div class="row"><strong>'+dateLabel(row.donation_date)+'</strong><span class="tag">Self-reported</span></div>'+
+    '<div>'+esc(row.blood_bank_or_hospital||"Facility not listed")+' · '+esc(row.city||"City not listed")+'</div>'+
+    '<div class="small muted">'+Number(row.units||1)+' unit(s) · Not independently verified</div>'+
+    (row.notes?'<p class="small muted">'+esc(row.notes)+'</p>':"")+
+    '<button class="ghost action-danger sub-action" data-remove-donation="'+esc(row.id)+'">Remove record</button></article>'
+  ).join(""):empty("No donation records yet. Add a real donation when you are ready.");
+  $("donationHistory").querySelectorAll("[data-remove-donation]").forEach(button=>button.onclick=async()=>{
+    if(!window.confirm("Remove this donation record?"))return;
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("donation_history").delete()
+        .eq("id",button.dataset.removeDonation).eq("donor_id",user.id);
+      if(error)throw error;
+      say("Donation record removed.");
+      await Promise.all([loadDonations(),loadStats()]);
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+}
+
+async function loadNotifications(){
+  const {data,error}=await sb.from("notifications")
+    .select("id,title,body,kind,link,read_at,created_at")
+    .order("created_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  const rows=data||[],unread=rows.filter(row=>!row.read_at).length;
+  $("unreadCount").textContent=unread+" unread";
+  $("notifications").innerHTML=rows.length?rows.map(row=>
+    '<article class="notification-item '+(row.read_at?"":"unread")+'"><div class="row"><b>'+esc(row.title)+'</b><span class="tag">'+esc(row.kind||"update")+'</span></div>'+
+    '<p>'+esc(row.body)+'</p><small>'+dateLabel(row.created_at)+'</small>'+
+    (!row.read_at?'<div><button class="ghost sub-action" data-read="'+esc(row.id)+'">Mark as read</button></div>':"")+
+    '</article>'
+  ).join(""):empty("No notifications yet. New matching requests and response updates will appear here.");
+  $("notifications").querySelectorAll("[data-read]").forEach(button=>button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const {error}=await sb.from("notifications").update({read_at:new Date().toISOString()})
+        .eq("id",button.dataset.read).eq("user_id",user.id);
+      if(error)throw error;
+      await loadNotifications();
+    }catch(error){say(error.message,"error");button.disabled=false;}
+  });
+}
+
+async function loadStats(){
+  const [donorCount,requestCount,mineCount,donationCount]=await Promise.all([
+    sb.from("donor_directory").select("user_id",{count:"exact",head:true}),
+    sb.from("blood_requests").select("id",{count:"exact",head:true}).eq("status","open"),
+    sb.from("blood_requests").select("id",{count:"exact",head:true}).eq("created_by",user.id),
+    sb.from("donation_history").select("id",{count:"exact",head:true}).eq("donor_id",user.id)
+  ]);
+  for(const result of [donorCount,requestCount,mineCount,donationCount]){
+    if(result.error)throw result.error;
+  }
+  $("statDonors").textContent=String(donorCount.count??0);
+  $("statRequests").textContent=String(requestCount.count??0);
+  $("statMine").textContent=String(mineCount.count??0);
+  $("statDonations").textContent=String(donationCount.count??0);
+}
+
+function startRealtime(){
+  if(realtimeChannel)sb.removeChannel(realtimeChannel);
+  realtimeChannel=sb.channel("raktasetu-user-"+user.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},()=>{
+      loadNotifications().catch(error=>say(error.message,"error"));
+      loadStats().catch(error=>say(error.message,"error"));
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"blood_requests"},()=>{
+      Promise.all([loadRequests(),loadMine(),loadStats()]).catch(error=>say(error.message,"error"));
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"request_responses"},()=>{
+      Promise.all([loadRequests(),loadMine(),loadNotifications()]).catch(error=>say(error.message,"error"));
+    })
+    .subscribe(status=>{
+      if(status==="CHANNEL_ERROR")say("Live alerts are temporarily disconnected. Use Refresh to check updates.","info");
+    });
+}
+
+function enableCardTilt(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  document.querySelectorAll(".card").forEach(card=>{
+    card.classList.add("tilt-enabled");
+    card.addEventListener("pointermove",event=>{
+      if(event.pointerType==="touch")return;
+      const rect=card.getBoundingClientRect();
+      const x=(event.clientX-rect.left)/rect.width;
+      const y=(event.clientY-rect.top)/rect.height;
+      card.style.setProperty("--tilt-x",((.5-y)*3).toFixed(2)+"deg");
+      card.style.setProperty("--tilt-y",((x-.5)*3).toFixed(2)+"deg");
+    });
+    card.addEventListener("pointerleave",()=>{
+      card.style.setProperty("--tilt-x","0deg");
+      card.style.setProperty("--tilt-y","0deg");
+    });
+  });
+}
+
+async function init(){
+  const cfg=window.RAKTASETU_CONFIG||{};
+  if(!cfg.url||cfg.url.includes("YOUR-PROJECT")||!cfg.anonKey||cfg.anonKey.includes("YOUR_SUPABASE")){
+    throw new Error("Supabase is not configured. Complete SUPABASE_SETUP.md first.");
+  }
+  sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+  const {data:authData,error:authError}=await sb.auth.getUser();
+  if(authError||!authData.user){location.href="index.html#join";return;}
+  user=authData.user;
+  const {data:profileData,error:profileError}=await sb.from("profiles")
+    .select("full_name,role").eq("id",user.id).single();
+  if(profileError)throw profileError;
+  profile=profileData;
+  $("welcome").textContent="Welcome, "+profile.full_name+".";
+  $("who").textContent=(user.email||"Signed in")+" · "+profile.role;
+
+  if(profile.role!=="donor"){
+    $("donorProfileCard").classList.add("hidden");
+    $("donationCard").classList.add("hidden");
+  }
+  const {data:donor,error:donorError}=await sb.from("donor_profiles")
+    .select("user_id,blood_group,city,area,available,last_donation_date,location_sharing_consent,approximate_latitude,approximate_longitude,verification_status,profile_visibility,updated_at")
+    .eq("user_id",user.id).maybeSingle();
+  if(donorError)throw donorError;
+  donorProfileExists=!!donor;
+  if(donor){
+    $("blood").value=donor.blood_group;
+    $("city").value=donor.city||"";
+    $("area").value=donor.area||"";
+    $("available").checked=!!donor.available;
+    $("lastDonation").value=donor.last_donation_date||"";
+    $("locationConsent").checked=!!donor.location_sharing_consent;
+    if(donor.approximate_latitude!=null&&donor.approximate_longitude!=null){
+      sharedCoordinates={latitude:donor.approximate_latitude,longitude:donor.approximate_longitude};
+    }
+    $("locationState").textContent=donor.location_sharing_consent?
+      "Approximate location sharing is enabled.":"Location is not shared.";
+  }
+  const {data:privateDonor,error:privateError}=await sb.from("donor_private")
+    .select("contact_phone").eq("user_id",user.id).maybeSingle();
+  if(privateError)throw privateError;
+  if(privateDonor)$("phone").value=privateDonor.contact_phone||"";
+
+  const today=new Date().toISOString().slice(0,10);
+  $("neededBy").min=today;
+  $("donationDate").max=today;
+  $("donationDate").value=today;
+  await Promise.all([loadDonors(),loadRequests(),loadMine(),loadStats(),loadHospitals(),loadNotifications(),loadDonations()]);
+  startRealtime();
+  enableCardTilt();
+}
+
+$("saveDonor").onclick=async()=>{
+  const button=$("saveDonor");button.disabled=true;
+  try{
+    if(profile.role!=="donor")throw new Error("Only donor accounts can publish donor availability.");
+    const consent=$("locationConsent").checked;
+    if(consent&&!sharedCoordinates)throw new Error("Choose Use my current location before enabling map sharing.");
+    const row={
+      blood_group:$("blood").value,city:$("city").value.trim(),area:$("area").value.trim()||null,
+      available:$("available").checked,last_donation_date:$("lastDonation").value||null,
+      location_sharing_consent:consent,
+      approximate_latitude:consent?sharedCoordinates.latitude:null,
+      approximate_longitude:consent?sharedCoordinates.longitude:null,profile_visibility:true
+    };
+    if(!row.city)throw new Error("Enter your city.");
+    const donorResult=donorProfileExists?
+      await sb.from("donor_profiles").update(row).eq("user_id",user.id):
+      await sb.from("donor_profiles").insert({...row,user_id:user.id});
+    if(donorResult.error)throw donorResult.error;
+    donorProfileExists=true;
+
+    const privateRow={contact_phone:$("phone").value.trim()||null,updated_at:new Date().toISOString()};
+    const {data:existingPrivate,error:privateReadError}=await sb.from("donor_private")
+      .select("user_id").eq("user_id",user.id).maybeSingle();
+    if(privateReadError)throw privateReadError;
+    const privateResult=existingPrivate?
+      await sb.from("donor_private").update(privateRow).eq("user_id",user.id):
+      await sb.from("donor_private").insert({...privateRow,user_id:user.id});
+    if(privateResult.error)throw privateResult.error;
+
+    say("Donor availability and private contact details saved.");
+    await Promise.all([loadDonors(),loadStats()]);
+    if(!$("donorMapWrap").classList.contains("hidden"))await loadDonorMap();
+  }catch(error){say(error.message,"error");}
+  finally{button.disabled=false;}
+};
+
+$("postRequest").onclick=async()=>{
+  const button=$("postRequest");button.disabled=true;
+  try{
+    const row={
+      created_by:user.id,patient_name:$("patientName").value.trim(),blood_group:$("requestBlood").value,
+      units:Number($("units").value),hospital:$("hospital").value.trim(),city:$("requestCity").value.trim(),
+      area:$("requestArea").value.trim()||null,needed_by:$("neededBy").value,
+      contact_phone:$("requestPhone").value.trim(),notes:$("notes").value.trim()||null,
+      urgency:$("requestUrgency").value
+    };
+    if(!row.patient_name||!row.hospital||!row.city||!row.needed_by||!row.contact_phone){
+      throw new Error("Complete patient, hospital, city, date and contact fields.");
+    }
+    if(!Number.isInteger(row.units)||row.units<1||row.units>10)throw new Error("Units must be between 1 and 10.");
+    if(row.needed_by<new Date().toISOString().slice(0,10))throw new Error("Choose today or a future date.");
+    const {error}=await sb.from("blood_requests").insert(row);
+    if(error)throw error;
+    say("Blood request published. Matching available donors will receive an in-app alert.");
+    ["patientName","hospital","requestCity","requestArea","requestPhone","notes"].forEach(id=>$(id).value="");
+    $("units").value="1";$("requestUrgency").value="normal";
+    await Promise.all([loadRequests(),loadMine(),loadStats()]);
+  }catch(error){say(error.message,"error");}
+  finally{button.disabled=false;}
+};
+
+$("addDonation").onclick=async()=>{
+  const button=$("addDonation");button.disabled=true;
+  try{
+    if(profile.role!=="donor")throw new Error("Donation records are available to donor accounts.");
+    const row={
+      donor_id:user.id,donation_date:$("donationDate").value,blood_bank_or_hospital:$("donationFacility").value.trim(),
+      city:$("donationCity").value.trim()||null,units:Number($("donationUnits").value),
+      notes:$("donationNotes").value.trim()||null
+    };
+    if(!row.donation_date||!row.blood_bank_or_hospital)throw new Error("Enter the donation date and facility.");
+    if(row.donation_date>new Date().toISOString().slice(0,10))throw new Error("A donation date cannot be in the future.");
+    if(!Number.isInteger(row.units)||row.units<1||row.units>3)throw new Error("Units must be between 1 and 3.");
+    const {error}=await sb.from("donation_history").insert(row);
+    if(error)throw error;
+    say("Donation record saved as self-reported.");
+    $("donationFacility").value="";$("donationCity").value="";$("donationNotes").value="";
+    await Promise.all([loadDonations(),loadStats()]);
+  }catch(error){say(error.message,"error");}
+  finally{button.disabled=false;}
+};
+
+$("refreshDonors").onclick=()=>loadDonors().catch(error=>say(error.message,"error"));
+$("showDonorList").onclick=()=>{$("donors").classList.remove("hidden");$("donorMapWrap").classList.add("hidden");};
+$("showDonorMap").onclick=()=>{$("donors").classList.add("hidden");$("donorMapWrap").classList.remove("hidden");loadDonorMap().catch(error=>say(error.message,"error"));};
+$("shareLocation").onclick=()=>{
+  if(!$("locationConsent").checked){say("Tick the explicit location-sharing consent box first.","info");return;}
+  if(!navigator.geolocation){say("Location is not supported by this browser.","error");return;}
+  navigator.geolocation.getCurrentPosition(position=>{
+    sharedCoordinates={latitude:Number(position.coords.latitude.toFixed(2)),longitude:Number(position.coords.longitude.toFixed(2))};
+    $("locationState").textContent="Approximate location captured. Save your profile to publish it.";
+    say("Coordinates rounded to approximate area. Save your profile to apply consent.");
+  },error=>say("Could not get location: "+error.message,"error"),{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+};
+$("refreshRequests").onclick=()=>Promise.all([loadRequests(),loadMine(),loadStats()]).catch(error=>say(error.message,"error"));
+$("refreshHospitals").onclick=()=>loadHospitals().catch(error=>say(error.message,"error"));
+$("refreshNotifications").onclick=()=>loadNotifications().catch(error=>say(error.message,"error"));
+$("hospitalCityFilter").oninput=()=>{
+  window.clearTimeout(window._hospitalFilterTimer);
+  window._hospitalFilterTimer=window.setTimeout(()=>loadHospitals().catch(error=>say(error.message,"error")),250);
+};
+$("filterBlood").onchange=()=>{
+  loadDonors().catch(error=>say(error.message,"error"));
+  if(!$("donorMapWrap").classList.contains("hidden"))loadDonorMap().catch(error=>say(error.message,"error"));
+};
+$("filterCity").oninput=()=>{
+  window.clearTimeout(window._donorFilterTimer);
+  window._donorFilterTimer=window.setTimeout(()=>{
+    loadDonors().catch(error=>say(error.message,"error"));
+    if(!$("donorMapWrap").classList.contains("hidden"))loadDonorMap().catch(error=>say(error.message,"error"));
+  },250);
+};
+$("locationConsent").onchange=()=>{
+  if(!$("locationConsent").checked){sharedCoordinates=null;$("locationState").textContent="Location sharing will be disabled when you save.";}
+};
+$("home").onclick=()=>location.href="index.html";
+$("logout").onclick=async()=>{if(sb)await sb.auth.signOut();location.href="index.html";};
+
+init().catch(error=>say(error.message,"error"));
+
 </script></body></html>
