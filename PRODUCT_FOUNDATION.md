@@ -1,27 +1,31 @@
-# Raktasetu product foundation — phase 1
+# Raktasetu product foundation — current schema
 
-This is an additive migration for the existing Supabase schema. It does not drop tables or delete user records.
+The current database release is built on top of `supabase/schema.sql`. The timestamped SQL files in `supabase/migrations/` are the additive release migrations and must be applied in ascending filename order. They preserve existing profiles, donor records and blood requests.
 
 ## Apply safely
-1. Back up the Supabase project before applying schema changes.
-2. Open Supabase SQL Editor and run `supabase/migrations/20261229_product_foundation.sql`.
-3. Review the output for errors. Do not disable Row Level Security to work around policy errors.
-4. Assign the admin role only through trusted Supabase Auth server-side app_metadata. Never set admin role from user_metadata or browser code.
 
-## What this migration adds
-- Tightens profile reads to owner/admin; donor names are surfaced only through the existing purpose-built donor directory.
-- Prevents users from changing their own account role.
-- Adds opt-in coarse donor map coordinates, location-sharing consent, profile visibility and verification metadata.
-- Adds a map-safe donor view with rounded coordinates; donors who revoke consent disappear from the view.
-- Adds a verified healthcare facility directory. No facility records are seeded.
-- Adds private donation history, recipient-only in-app notifications and preferences.
-- Adds server-owned request-match records and admin-readable audit events.
-- Adds indexes for common donor, facility, notification and matching queries.
+1. Back up the Supabase project before changing production data.
+2. For a new project, run `supabase/schema.sql` first.
+3. Run the timestamped migrations in `supabase/migrations/` in ascending filename order.
+4. Keep Row Level Security enabled. Do not disable RLS to work around permission errors.
+5. Never place a service-role key or other secret in browser code.
 
-## Important implementation boundaries
-- This migration establishes database primitives; it does not yet implement a trusted matching worker, email/SMS delivery, AI chat backend, map UI, or admin console.
-- Only verified facilities should be listed as verified. Admin verification must be performed by trusted operators after checking authoritative sources.
-- Donor verification and military/service-personnel verification are distinct. A self-declared status is not a verified badge.
-- Approximate map points are rounded to about kilometre-scale precision. Do not collect or publish exact home addresses.
-- Donor eligibility, component compatibility, donation intervals and transfusion decisions must be reviewed by qualified blood-bank professionals.
-- The current GitHub Pages client cannot safely host privileged admin operations or AI provider secrets. Those require a trusted server/edge function and server-side authorization.
+## Current capabilities
+
+- Purpose-built donor directory with donor names and approximate areas; donor contact numbers are stored separately and are visible only to their owner.
+- Optional donor map sharing with explicit consent and rounded, approximate coordinates. A donor who turns availability or map consent off is removed from the map.
+- Blood requests with normal, urgent and critical priority.
+- Donor offer workflow: donors can respond to open requests; request owners can accept or decline; decisions generate in-app notifications.
+- Patient name, request contact phone and private notes are separated from the public request feed. Only the request owner and accepted donors can read them.
+- Private donation history with self-reported entries and automatically refreshed donor donation counts.
+- Verified hospital directory. Only facilities explicitly marked both verified and published are visible; no hospital records are fabricated or automatically seeded.
+- Recipient-only notifications with Supabase Realtime updates for requests and responses.
+
+## Important boundaries
+
+- The dashboard is a community coordination prototype, not a licensed blood bank, medical triage service or emergency response system.
+- Blood compatibility, eligibility, screening, donation intervals and final arrangements must be confirmed by qualified medical professionals.
+- A self-reported donation entry is not a verified donation certificate.
+- Hospital listings require trusted manual verification. Bed availability and hospital reservations are not connected.
+- Donor coordinates are approximate and must never be used to infer or reveal a home address.
+- Email/SMS delivery, a verified admin console, rate limiting, abuse reporting, and a complete data export/deletion workflow still require separate implementation and review.
