@@ -161,6 +161,15 @@ function say(message,type="success"){
   el.textContent=message||"";
   el.className="status "+(type==="error"?"error":type==="info"?"info":"");
 }
+function authErrorMessage(error,flow="phone"){
+  const raw=String(error?.message||error||"Authentication failed.");
+  const code=String(error?.code||"").toLowerCase();
+  const lower=raw.toLowerCase();
+  if(flow==="phone"&&(lower.includes("unsupported phone provider")||code==="phone_provider_disabled")){
+    return "Phone OTP is not enabled in Supabase yet. Open Authentication → Sign In / Providers → Phone, enable Phone, configure an SMS provider, and enable phone confirmations. Your phone number is not the cause of this error.";
+  }
+  return raw;
+}
 function esc(value){
   return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -831,7 +840,7 @@ $("sendAccountPhoneOtp").onclick=async()=>{
     $("accountPhoneOtp").value="";
     say("Verification code sent. Enter the six-digit SMS code to confirm this number.");
   }catch(error){
-    say(error.message+" Check that Phone confirmations and an SMS provider are enabled in Supabase Auth.","error");
+    say(authErrorMessage(error,"phone"),"error");
   }finally{button.disabled=false;}
 };
 $("verifyAccountPhoneOtp").onclick=async()=>{
