@@ -148,12 +148,11 @@ function say(message,type="success"){
   el.textContent=message||"";
   el.className="status "+(type==="error"?"error":type==="info"?"info":"");
 }
-function authErrorMessage(error,flow="phone"){
-  const raw=String(error?.message||error||"Authentication failed.");
-  const code=String(error?.code||"").toLowerCase();
+function authErrorMessage(error,flow="auth"){
+  const raw=String(error?.message||error||"Something went wrong.");
   const lower=raw.toLowerCase();
-  if(flow==="phone"&&(lower.includes("unsupported phone provider")||code==="phone_provider_disabled")){
-    return "Phone OTP is not enabled in Supabase yet. Open Authentication → Sign In / Providers → Phone, enable Phone, configure an SMS provider, and enable phone confirmations. Your phone number is not the cause of this error.";
+  if(lower.includes("jwt")||lower.includes("token")||lower.includes("session")){
+    return "Your sign-in session may have expired. Log out, sign in again, and retry.";
   }
   return raw;
 }
@@ -545,10 +544,17 @@ async function init(){
   if(!cfg.url||cfg.url.includes("YOUR-PROJECT")||!cfg.anonKey||cfg.anonKey.includes("YOUR_SUPABASE")){
     throw new Error("Supabase is not configured. Complete SUPABASE_SETUP.md first.");
   }
-  sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+  sb=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData.session?.user){location.replace("index.html#join");return;}
   const {data:authData,error:authError}=await sb.auth.getUser();
-  if(authError||!authData.user){location.href="index.html#join";return;}
-  user=authData.user;
+  if(authError){
+    if(authError.status===401||authError.status===403){await sb.auth.signOut();location.replace("index.html#join");return;}
+    say("Your session could not be refreshed. Check your connection and reload this page. "+authError.message,"error");
+    return;
+  }
+  user=authData.user||sessionData.session.user;
   const {data:profileData,error:profileError}=await sb.from("profiles")
     .select("full_name,role").eq("id",user.id).single();
   if(profileError)throw profileError;
@@ -587,12 +593,28 @@ async function init(){
   if(privateError)throw privateError;
   if(privateDonor)$("phone").value=privateDonor.contact_phone||"";
 
-  const today=new Date().toISOString().slice(0,10);
+  const localToday=()=>{const now=new Date();return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");};
+  const today=localToday();
   $("neededBy").min=today;
   $("donationDate").max=today;
   $("donationDate").value=today;
-  await Promise.all([loadDonors(),loadRequests(),loadMine(),loadStats(),loadHospitals(),loadNotifications(),loadDonations()]);
-  startRealtime();
+  const tasks=[
+    ["donors",loadDonors],["requests",loadRequests],["myRequests",loadMine],
+    ["stats",loadStats],["hospitals",loadHospitals],["notifications",loadNotifications],
+    ["donationHistory",loadDonations]
+  ];
+  const results=await Promise.allSettled(tasks.map(([,run])=>run()));
+  const failures=[];
+  results.forEach((result,index)=>{
+    if(result.status==="rejected"){
+      const [target,label]=tasks[index];
+      const root=$(target);
+      if(root)root.innerHTML=empty("Could not load this section: "+result.reason.message);
+      failures.push(label);
+    }
+  });
+  if(failures.length)say("Some sections could not load ("+failures.join(", ")+"). Use Refresh after checking your connection.","error");
+  try{startRealtime();}catch(error){say("Live updates are unavailable. Use the Refresh buttons. "+error.message,"info");}
   enableCardTilt();
 }
 
@@ -646,7 +668,7 @@ $("postRequest").onclick=async()=>{
       throw new Error("Complete patient, hospital, city, date and contact fields.");
     }
     if(!Number.isInteger(row.units)||row.units<1||row.units>10)throw new Error("Units must be between 1 and 10.");
-    if(row.needed_by<new Date().toISOString().slice(0,10))throw new Error("Choose today or a future date.");
+    const localNow=new Date();const localToday=[localNow.getFullYear(),String(localNow.getMonth()+1).padStart(2,"0"),String(localNow.getDate()).padStart(2,"0")].join("-");if(row.needed_by<localToday)throw new Error("Choose today or a future date.");
     const {error}=await sb.from("blood_requests").insert(row);
     if(error)throw error;
     say("Blood request published. Matching available donors will receive an in-app alert.");
