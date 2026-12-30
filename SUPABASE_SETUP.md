@@ -7,7 +7,7 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 1. Create a project at https://supabase.com/dashboard (the free tier is suitable for an initial student prototype; check current limits).
 2. Wait until the database is ready.
 3. Open **SQL Editor → New query**.
-4. Open `supabase/schema.sql` in this repository, copy the complete contents, paste it into the SQL Editor and click **Run**. This creates the profile, donor and blood-request tables, row-level security policies and a limited donor directory view.
+4. Open `supabase/schema.sql` in this repository, copy the complete contents, paste it into the SQL Editor and click **Run**. This creates the baseline profile, donor and blood-request tables. Then run every timestamped `.sql` file in `supabase/migrations/` in ascending filename order. Those additive migrations add the live dashboard features, access controls and real-time workflows; run each only once and in order.
 5. In Supabase, open **Project Settings → API**. Copy the **Project URL** and the **anon / publishable public key**. Never use the `service_role` or secret key in browser code.
 6. Edit `supabase-config.js` in GitHub. Replace `https://YOUR-PROJECT-REF.supabase.co` and `YOUR_SUPABASE_ANON_PUBLIC_KEY` with your values, then commit.
 7. In Supabase, open **Authentication → URL Configuration**. Add the published GitHub Pages URL to **Site URL** and **Redirect URLs**, e.g. `https://rahulpatil00271-svg.github.io/raktasetu/**`.
