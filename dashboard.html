@@ -92,7 +92,7 @@ body{background:radial-gradient(ellipse at 0 0,#ffe9ed 0,transparent 29%),radial
 
 /* Account verification */
 .verification-card{scroll-margin-top:100px}.verification-heading{align-items:flex-start;margin-bottom:16px}.verification-heading h2{margin-bottom:5px}.verification-heading p{margin:0;max-width:680px}.verification-lock{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e9e3e7;border-radius:99px;background:#fff;color:#788294;font-size:.68rem;font-weight:800;white-space:nowrap}
-.verification-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:16px 0}.verification-tile{min-width:0;padding:15px;border:1px solid #eee4e7;border-radius:16px;background:linear-gradient(145deg,#fff,#fffafb)}.verification-tile-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}.verification-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#fff0f2;color:#b12b45;font-weight:900}.verification-caption{font-size:.62rem;font-weight:900;letter-spacing:.1em;color:#8690a0}.verification-state{display:block;font:800 1rem Manrope;color:#687386}.verification-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d5a33d;margin:0 8px 1px 0}.verification-state[data-state="verified"]{color:#16765a}.verification-state[data-state="verified"]:before{background:#1a9a68}.verification-state[data-state="pending"]:before{background:#d5a33d}.verification-state[data-state="rejected"]{color:#b4233b}.verification-state[data-state="rejected"]:before{background:#b4233b}.verification-state[data-state="loading"]:before{background:#a0a7b4}.verification-tile p{margin:5px 0 0;overflow-wrap:anywhere}
+.verification-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:16px 0}.verification-tile{min-width:0;padding:15px;border:1px solid #eee4e7;border-radius:16px;background:linear-gradient(145deg,#fff,#fffafb)}.verification-tile-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}.verification-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#fff0f2;color:#b12b45;font-weight:900}.verification-caption{font-size:.62rem;font-weight:900;letter-spacing:.1em;color:#8690a0}.verification-state{display:block;font:800 1rem Manrope;color:#687386}.verification-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#d5a33d;margin:0 8px 1px 0}.verification-state[data-state="verified"]{color:#16765a}.verification-state[data-state="verified"]:before{background:#1a9a68}.verification-state[data-state="pending"]:before{background:#d5a33d}.verification-state[data-state="rejected"]{color:#b4233b}.verification-state[data-state="rejected"]:before{background:#b4233b}.verification-state[data-state="neutral"]{color:#768193}.verification-state[data-state="neutral"]:before{background:#a6adb8}.verification-state[data-state="loading"]:before{background:#a0a7b4}.verification-resend{min-height:32px!important;padding:6px 9px!important;font-size:.68rem!important;margin-top:9px}.verification-tile p{margin:5px 0 0;overflow-wrap:anywhere}
 .phone-verify-panel{border:1px solid #f0dfe3;border-radius:18px;background:linear-gradient(125deg,#fff5f6,#fff);padding:17px}.phone-verify-panel>div:first-child strong{font:800 .94rem Manrope}.phone-verify-panel>div:first-child p{margin:4px 0 13px;max-width:760px}.phone-verify-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.phone-verify-controls .field{margin:0}.phone-verify-controls button{min-height:45px}.phone-otp-area{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-top:12px}.phone-otp-area .field{margin:0}.phone-verify-actions{display:flex;gap:8px;flex-wrap:wrap}.phone-verify-actions button{min-height:45px}.verification-footnote{font-size:.7rem;color:#7a8494;line-height:1.55;margin:12px 0 0}
 @media(max-width:760px){.verification-grid{grid-template-columns:1fr}.verification-tile{padding:13px}.phone-verify-controls,.phone-otp-area{grid-template-columns:1fr}.phone-verify-actions button{flex:1}.verification-lock{display:none}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""></head><body><header class="bar"><div class="shell nav"><a class="brand" href="index.html"><span class="brand-mark">🩸</span><span>RAKTASETU</span></a><div class="nav-right"><span class="sync-pill" id="syncPill" data-state="connecting"><i></i><span id="syncLabel">Connecting securely</span></span><span id="who" class="muted small"></span><button class="ghost" id="home">Home</button><button id="logout">Log out</button></div></div></header><main class="shell app-layout">
@@ -128,7 +128,7 @@ body{background:radial-gradient(ellipse at 0 0,#ffe9ed 0,transparent 29%),radial
 <section class="card wide verification-card" id="verificationCard">
   <div class="row verification-heading"><div><div class="eyebrow">TRUST & ACCOUNT SAFETY</div><h2>Account verification</h2><p class="muted small">See which account details are confirmed. Add a mobile number and verify it with a one-time SMS code.</p></div><span class="verification-lock">🔐 Private to your account</span></div>
   <div class="verification-grid">
-    <article class="verification-tile"><div class="verification-tile-top"><span class="verification-icon">✉</span><span class="verification-caption">EMAIL IDENTITY</span></div><strong id="emailVerificationState" class="verification-state" data-state="loading">Checking…</strong><p id="emailVerificationDetail" class="muted small">Checking your email confirmation.</p></article>
+    <article class="verification-tile"><div class="verification-tile-top"><span class="verification-icon">✉</span><span class="verification-caption">EMAIL IDENTITY</span></div><strong id="emailVerificationState" class="verification-state" data-state="loading">Checking…</strong><p id="emailVerificationDetail" class="muted small">Checking your email confirmation.</p><button id="resendEmailVerification" class="ghost verification-resend hidden" type="button">Resend confirmation email</button></article>
     <article class="verification-tile"><div class="verification-tile-top"><span class="verification-icon">☎</span><span class="verification-caption">MOBILE NUMBER</span></div><strong id="phoneVerificationState" class="verification-state" data-state="loading">Checking…</strong><p id="phoneVerificationDetail" class="muted small">Checking your phone confirmation.</p></article>
     <article class="verification-tile"><div class="verification-tile-top"><span class="verification-icon">🩸</span><span class="verification-caption">DONOR PROFILE REVIEW</span></div><strong id="donorVerificationState" class="verification-state" data-state="loading">Checking…</strong><p id="donorVerificationDetail" class="muted small">Checking the Raktasetu review status.</p></article>
   </div>
@@ -184,13 +184,14 @@ function maskPhoneNumber(value){
 function setVerificationState(id,state,detail){
   const el=$(id);if(!el)return;
   el.textContent=state;el.dataset.state=state==="Verified"||state==="Verified with Google"||state==="Reviewed by Raktasetu"?"verified":
-    state==="Review pending"?"pending":state==="Review needs attention"?"rejected":"pending";
+    state==="Not applicable"?"neutral":state==="Review pending"?"pending":state==="Review needs attention"?"rejected":"pending";
   const detailEl=$(id.replace("State","Detail"));if(detailEl)detailEl.textContent=detail||"";
 }
 function renderVerificationPanel(authUser,donorData){
   const email=authUser.email||"No email address linked";
   const emailVerified=!!authUser.email_confirmed_at;
   setVerificationState("emailVerificationState",emailVerified?"Verified":"Not verified",email);
+  $("resendEmailVerification").classList.toggle("hidden",!authUser.email||emailVerified);
   const phoneVerified=!!authUser.phone_confirmed_at;
   setVerificationState("phoneVerificationState",phoneVerified?"Verified":"Not verified",phoneVerified?maskPhoneNumber(authUser.phone):authUser.phone?("Added but not confirmed · "+maskPhoneNumber(authUser.phone)):"No mobile number added yet.");
   $("accountPhone").value=authUser.phone||"";
@@ -805,6 +806,16 @@ $("shareRequestDraft").onclick=()=>{
 };
 
 
+$("resendEmailVerification").onclick=async()=>{
+  const button=$("resendEmailVerification");button.disabled=true;
+  try{
+    if(!user.email)throw new Error("No email address is linked to this account.");
+    const {error}=await sb.auth.resend({type:"signup",email:user.email,options:{emailRedirectTo:new URL("index.html#auth-callback",location.href).href}});
+    if(error)throw error;
+    say("A new confirmation email has been sent. Check your inbox and spam folder.");
+  }catch(error){say(error.message,"error");}
+  finally{button.disabled=false;}
+};
 $("sendAccountPhoneOtp").onclick=async()=>{
   const button=$("sendAccountPhoneOtp");button.disabled=true;
   try{
