@@ -62,6 +62,7 @@ grant insert (created_by, patient_name, blood_group, units, hospital, city, area
 grant update (blood_group, units, hospital, city, area, needed_by, status, urgency, fulfilled_at)
   on public.blood_requests to authenticated;
 
+drop policy if exists "Donors update own responses" on public.request_responses;
 drop policy if exists "donors own profile read" on public.donor_profiles;
 drop policy if exists "available donors visible in directory" on public.donor_profiles;
 drop policy if exists "donors read own or available profiles" on public.donor_profiles;
