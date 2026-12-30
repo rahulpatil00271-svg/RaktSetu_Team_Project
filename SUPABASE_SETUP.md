@@ -10,7 +10,7 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 4. Open `supabase/schema.sql` in this repository, copy the complete contents, paste it into the SQL Editor and click **Run**. This creates the baseline profile, donor and blood-request tables. Then run every timestamped `.sql` file in `supabase/migrations/` in ascending filename order. Those additive migrations add the live dashboard features, access controls and real-time workflows; run each only once and in order.
 5. In Supabase, open **Project Settings → API**. Copy the **Project URL** and the **anon / publishable public key**. Never use the `service_role` or secret key in browser code.
 6. Edit `supabase-config.js` in GitHub. Replace `https://YOUR-PROJECT-REF.supabase.co` and `YOUR_SUPABASE_ANON_PUBLIC_KEY` with your values, then commit.
-7. In Supabase, open **Authentication → URL Configuration**. Add the published GitHub Pages URL to **Site URL** and **Redirect URLs**, e.g. `https://rahulpatil00271-svg.github.io/raktasetu/**`.
+7. In Supabase, open **Authentication → URL Configuration**. Set **Site URL** to `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/` and add `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/**` to **Redirect URLs**. The live page redirects back to `index.html#auth-callback` after Google sign-in.
 8. In **Authentication → Providers → Email**, enable email/password sign-in and email confirmations. Configure the email provider before inviting real users; the default provider may have sending limits.
 9. Merge the pull request in GitHub. Then go to **Settings → Pages** and publish the branch containing these changes (the PR base is `github-pages-frontend`).
 
@@ -28,9 +28,7 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 - Data persists in PostgreSQL and is shared between signed-in users/devices.
 
 
-## Google and phone OTP authentication
-
-The login page now offers email/password, Google sign-in, and phone OTP. The browser code uses Supabase Auth only; it does not store OTPs or provider secrets.
+## Google and email authentication
 
 ### Google OAuth
 
@@ -38,27 +36,24 @@ The login page now offers email/password, Google sign-in, and phone OTP. The bro
 2. Add this exact authorized redirect URI to the Google OAuth client:
    `https://odwunxkhpuoidawrbhtr.supabase.co/auth/v1/callback`
 3. In Supabase Dashboard, open **Authentication → Sign In / Providers → Google**, enable Google, and paste the Google Client ID and Client Secret.
-4. Under **Authentication → URL Configuration**, set the Site URL to your deployed GitHub Pages site and add its full origin/path as an allowed redirect URL, including the local development URL if used.
-5. First-time Google registration uses the role selected in the Create account tab. Existing Google logins preserve their saved role.
+4. Under **Authentication → URL Configuration**, set the Site URL to `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/` and add `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/**` to **Redirect URLs**.
+5. In Google Auth Platform → Audience, add your account as a test user while the OAuth app is in Testing mode.
+6. First-time Google registration uses the role selected in the Create account tab. Existing Google logins preserve their saved role.
 
-### Phone number OTP
+### Email/password authentication
 
-1. In Supabase Dashboard, open **Authentication → Sign In / Providers → Phone** and enable phone authentication.
-2. Configure a supported SMS provider (Twilio, MessageBird, Vonage, or another provider supported by Supabase) and enter its credentials.
-3. In the Phone provider settings, enable **phone confirmations**. This is required for the signed-in dashboard flow to send an OTP when a Google/email user adds or changes their account phone number. With confirmations disabled, Supabase can update the number without sending a code.
-4. Keep the OTP expiry and rate limits restrictive. Configure CAPTCHA and SMS abuse protections before public launch.
-5. Enter phone numbers in international E.164 format, e.g. `+919876543210`.
-6. New phone registrations collect the user's name and account role before sending the OTP. Existing phone login uses `shouldCreateUser: false`, so it cannot silently create an account.
+1. In Supabase Dashboard, open **Authentication → Sign In / Providers → Email**.
+2. Enable email/password sign-in and email confirmations.
+3. Configure a production email provider before inviting real users; the default provider may have sending limits.
 
-**Important:** The frontend implementation is committed, but Google OAuth and SMS delivery will not work until the provider credentials are configured in the Supabase Dashboard. SMS delivery may incur charges. Follow India's applicable TRAI/DLT requirements before sending production SMS. Never put Google client secrets or SMS provider credentials in GitHub or browser JavaScript.
+**Important:** Google OAuth will not work until the Google provider is enabled and the Google OAuth Client ID and Client Secret are saved in Supabase. Never put Google client secrets in GitHub or browser JavaScript.
 
 ### Account verification in the dashboard
 
-- The **Account verification** panel reads email and phone confirmation timestamps directly from the signed-in Supabase Auth user.
-- Users can add or change their account mobile number after Google or email sign-in. Supabase sends a phone-change OTP; the frontend verifies it with the `phone_change` OTP type. The account phone is not the same field as the donor's private contact phone.
+- The **Account verification** panel reads the email confirmation timestamp directly from the signed-in Supabase Auth user.
 - Users can resend an email signup confirmation from the panel when their signed-in email is still unconfirmed.
 - Donor profile review status is shown separately using `donor_profiles.verification_status`. Only an administrator-managed status can mark a donor profile as reviewed; users cannot self-mark as verified.
-- A verified email or phone and an administrator-reviewed profile are identity/workflow checks, **not** medical eligibility, blood-group compatibility, or proof of a completed donation.
+- A verified email and an administrator-reviewed profile are identity/workflow checks, **not** medical eligibility, blood-group compatibility, or proof of a completed donation.
 
 ## Privacy and safety boundaries
 
@@ -75,6 +70,7 @@ The login page now offers email/password, Google sign-in, and phone OTP. The bro
 
 ## Troubleshooting
 
+- **Google error: `provider is not enabled`**: this project has Google OAuth disabled. Go to **Supabase Dashboard → Authentication → Sign In / Providers → Google**, switch Google on, and save a valid Google OAuth Client ID and Client Secret. In Google Cloud Console, the OAuth client's authorized redirect URI must be exactly `https://odwunxkhpuoidawrbhtr.supabase.co/auth/v1/callback`. Then verify the GitHub Pages Site URL and Redirect URLs above.
 - **"Database is not configured"**: check the URL/key in `supabase-config.js`.
 - **Email confirmation link returns to the wrong page**: add the exact GitHub Pages site URL and dashboard redirect path in Supabase Auth URL Configuration.
 - **"relation does not exist"**: confirm that `supabase/schema.sql` and every timestamped SQL file in `supabase/migrations/` have been applied to the correct Supabase project, in ascending filename order.
