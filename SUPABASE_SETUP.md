@@ -27,6 +27,30 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 - Live dashboard statistics, request updates and notification refresh through Supabase Realtime.
 - Data persists in PostgreSQL and is shared between signed-in users/devices.
 
+
+## Google and phone OTP authentication
+
+The login page now offers email/password, Google sign-in, and phone OTP. The browser code uses Supabase Auth only; it does not store OTPs or provider secrets.
+
+### Google OAuth
+
+1. In Google Cloud Console, create an OAuth 2.0 **Web application** client.
+2. Add this exact authorized redirect URI to the Google OAuth client:
+   `https://odwunxkhpuoidawrbhtr.supabase.co/auth/v1/callback`
+3. In Supabase Dashboard, open **Authentication → Sign In / Providers → Google**, enable Google, and paste the Google Client ID and Client Secret.
+4. Under **Authentication → URL Configuration**, set the Site URL to your deployed GitHub Pages site and add its full origin/path as an allowed redirect URL, including the local development URL if used.
+5. First-time Google registration uses the role selected in the Create account tab. Existing Google logins preserve their saved role.
+
+### Phone number OTP
+
+1. In Supabase Dashboard, open **Authentication → Sign In / Providers → Phone** and enable phone authentication.
+2. Configure a supported SMS provider (Twilio, MessageBird, Vonage, or another provider supported by Supabase) and enter its credentials.
+3. Keep the OTP expiry and rate limits restrictive. Configure CAPTCHA and SMS abuse protections before public launch.
+4. Enter phone numbers in international E.164 format, e.g. `+919876543210`.
+5. New phone registrations collect the user's name and account role before sending the OTP. Existing phone login uses `shouldCreateUser: false`, so it cannot silently create an account.
+
+**Important:** The frontend implementation is committed, but Google OAuth and SMS delivery will not work until the provider credentials are configured in the Supabase Dashboard. SMS delivery may incur charges. Follow India's applicable TRAI/DLT requirements before sending production SMS. Never put Google client secrets or SMS provider credentials in GitHub or browser JavaScript.
+
 ## Privacy and safety boundaries
 
 - Only donors who switch availability on and keep their profile visible appear in the donor directory.
