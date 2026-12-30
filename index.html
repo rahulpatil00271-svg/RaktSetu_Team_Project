@@ -196,14 +196,32 @@ function authErrorMessage(error,flow){
  }return raw;
 }
 function client(){const c=window.RAKTASETU_CONFIG||{};if(!c.url||c.url.includes('YOUR-PROJECT')||!c.anonKey||c.anonKey.includes('YOUR_SUPABASE'))throw new Error('Database is not configured yet. Follow SUPABASE_SETUP.md to connect the shared database.');return window.supabase.createClient(c.url,c.anonKey)}
-function dashboard(){message('Verification successful. Opening your Raktasetu dashboard…','success');location.assign('dashboard.html')}
+function dashboard(){message('Signed in successfully. Opening your Raktasetu dashboard…','success');location.replace('dashboard.html')}
 function setTab(login){$('registerPanel').classList.toggle('hidden',login);$('loginPanel').classList.toggle('hidden',!login);$('showLogin').classList.toggle('active',login);$('showRegister').classList.toggle('active',!login);message('')}
 $('showLogin').onclick=()=>setTab(true);$('showRegister').onclick=()=>setTab(false);
 $('sendOtp').onclick=async()=>{try{const sb=client(),name=$('personName').value.trim(),email=$('email').value.trim(),password=$('password').value,role=$('role').value;if(name.length<2)return message('Enter your full name.','error');if(!email)return message('Enter your email address.','error');if(password.length<10)return message('Use at least 10 characters for your password.','error');const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,role},emailRedirectTo:new URL('dashboard.html',location.href).href}});if(error)throw error;if(data.session)dashboard();else message('Account created. Check your email and confirm it, then log in.','success')}catch(e){message(e.message,'error')}};
-$('loginButton').onclick=async()=>{try{const sb=client(),{error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;dashboard()}catch(e){message(e.message,'error')}};
+$('loginButton').onclick=async()=>{const button=$('loginButton');button.disabled=true;try{const sb=client(),{data,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;if(!data.session)throw new Error('Sign-in did not create a session. Check your email confirmation and try again.');dashboard()}catch(e){message(e.message,'error')}finally{button.disabled=false}};
 async function googleLogin(register){try{const sb=client();if(register)sessionStorage.setItem('raktasetu_oauth_role',$('role').value);else sessionStorage.removeItem('raktasetu_oauth_role');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('index.html#auth-callback',location.href).href,queryParams:{prompt:'select_account'}}});if(error)throw error}catch(e){sessionStorage.removeItem('raktasetu_oauth_role');message(authErrorMessage(e,'google'),'error')}}
 $('googleRegister').onclick=()=>googleLogin(true);$('googleLogin').onclick=()=>googleLogin(false);
-(async()=>{try{const sb=client();const {data:{session}}=await sb.auth.getSession();if(session&&session.user){const pendingRole=sessionStorage.getItem('raktasetu_oauth_role');if(pendingRole){sessionStorage.removeItem('raktasetu_oauth_role');await sb.from('profiles').update({role:pendingRole}).eq('id',session.user.id)}if(location.hash.includes('access_token')||location.search.includes('code='))dashboard()}}catch(e){message(e.message,'error')}})();
+(async()=>{
+ try{
+  const sb=client();
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error)throw error;
+  const isOAuthReturn=location.hash.includes('auth-callback')||location.hash.includes('access_token')||new URLSearchParams(location.search).has('code');
+  if(!session?.user){
+   if(isOAuthReturn)message('Google returned to Raktasetu, but no active session was found. Please try Google sign-in again.','error');
+   return;
+  }
+  const pendingRole=sessionStorage.getItem('raktasetu_oauth_role');
+  if(pendingRole){
+   const {error:roleError}=await sb.from('profiles').update({role:pendingRole}).eq('id',session.user.id);
+   sessionStorage.removeItem('raktasetu_oauth_role');
+   if(roleError)throw new Error('Signed in, but we could not save your account type: '+roleError.message);
+  }
+  if(isOAuthReturn)dashboard();
+ }catch(e){message(e.message,'error')}
+})();
 </script>
 
 <button class="rs-chat-launch" id="rsChatLaunch" aria-label="Open Setu chatbot" aria-expanded="false"><span class="rs-drop-face" aria-hidden="true"><span class="rs-drop-eyes"><i></i><i></i></span><span class="rs-drop-smile"></span></span></button>
