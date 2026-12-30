@@ -38,11 +38,12 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 - This is a community coordination tool, not a licensed blood bank, medical triage service or emergency response system. Blood compatibility, donor eligibility, screening and final arrangements must be handled by authorized medical professionals.
 - Do not upload medical reports, government IDs, diagnoses or other sensitive records.
 - Before public launch, arrange a security/privacy review, abuse reporting, data deletion/export workflow, audit logging, rate limiting, and a verified hospital/blood-bank process. The donor directory is not proof of medical eligibility.
+- Enable Supabase leaked-password protection in Auth settings using the [Supabase password-security guide](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
 ## Troubleshooting
 
 - **"Database is not configured"**: check the URL/key in `supabase-config.js`.
 - **Email confirmation link returns to the wrong page**: add the exact GitHub Pages site URL and dashboard redirect path in Supabase Auth URL Configuration.
-- **"relation does not exist"**: run `supabase/schema.sql` in the correct Supabase project.
+- **"relation does not exist"**: confirm that `supabase/schema.sql` and every timestamped SQL file in `supabase/migrations/` have been applied to the correct Supabase project, in ascending filename order.
 - **Permission / RLS errors**: rerun the SQL schema and confirm the user is signed in. Do not disable RLS to fix an error.
 - **Website still shows the old demo message**: the pull request is not merged or GitHub Pages is publishing a different branch. Confirm the Pages source after merging.
