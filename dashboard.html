@@ -698,6 +698,12 @@ function setupGlobalSearch(){
   };
   input.addEventListener("input",()=>{window.clearTimeout(timer);timer=window.setTimeout(apply,100);});
   clear.addEventListener("click",()=>{input.value="";apply();input.focus();});
+  if(window.MutationObserver){
+    containers.forEach(id=>{
+      const root=$(id);if(!root)return;
+      new MutationObserver(apply).observe(root,{childList:true,subtree:true});
+    });
+  }
   window.raktasetuApplySearch=apply;
 }
 function setupSidebarNavigation(){
