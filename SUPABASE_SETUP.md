@@ -10,7 +10,7 @@ This build uses **Supabase Auth + PostgreSQL**. Unlike the old browser demo, acc
 4. Open `supabase/schema.sql` in this repository, copy the complete contents, paste it into the SQL Editor and click **Run**. This creates the baseline profile, donor and blood-request tables. Then run every timestamped `.sql` file in `supabase/migrations/` in ascending filename order. Those additive migrations add the live dashboard features, access controls and real-time workflows; run each only once and in order.
 5. In Supabase, open **Project Settings → API**. Copy the **Project URL** and the **anon / publishable public key**. Never use the `service_role` or secret key in browser code.
 6. Edit `supabase-config.js` in GitHub. Replace `https://YOUR-PROJECT-REF.supabase.co` and `YOUR_SUPABASE_ANON_PUBLIC_KEY` with your values, then commit.
-7. In Supabase, open **Authentication → URL Configuration**. Add the published GitHub Pages URL to **Site URL** and **Redirect URLs**, e.g. `https://rahulpatil00271-svg.github.io/raktasetu/**`.
+7. In Supabase, open **Authentication → URL Configuration**. Set **Site URL** to `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/` and add `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/**` to **Redirect URLs**. The live page redirects back to `index.html#auth-callback` after Google sign-in.
 8. In **Authentication → Providers → Email**, enable email/password sign-in and email confirmations. Configure the email provider before inviting real users; the default provider may have sending limits.
 9. Merge the pull request in GitHub. Then go to **Settings → Pages** and publish the branch containing these changes (the PR base is `github-pages-frontend`).
 
@@ -38,7 +38,7 @@ The login page now offers email/password, Google sign-in, and phone OTP. The bro
 2. Add this exact authorized redirect URI to the Google OAuth client:
    `https://odwunxkhpuoidawrbhtr.supabase.co/auth/v1/callback`
 3. In Supabase Dashboard, open **Authentication → Sign In / Providers → Google**, enable Google, and paste the Google Client ID and Client Secret.
-4. Under **Authentication → URL Configuration**, set the Site URL to your deployed GitHub Pages site and add its full origin/path as an allowed redirect URL, including the local development URL if used.
+4. Under **Authentication → URL Configuration**, set the Site URL to `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/` and add `https://rahulpatil00271-svg.github.io/RaktSetu_Team_Project/**` to **Redirect URLs**. Add your local development URL too if you test locally.
 5. First-time Google registration uses the role selected in the Create account tab. Existing Google logins preserve their saved role.
 
 ### Phone number OTP
@@ -75,6 +75,9 @@ The login page now offers email/password, Google sign-in, and phone OTP. The bro
 
 ## Troubleshooting
 
+- **Google error: `provider is not enabled`**: this project has Google OAuth disabled. Go to **Supabase Dashboard → Authentication → Sign In / Providers → Google**, switch Google on, and save a valid Google OAuth Client ID and Client Secret. In Google Cloud Console, the OAuth client's authorized redirect URI must be exactly `https://odwunxkhpuoidawrbhtr.supabase.co/auth/v1/callback`. Then verify the GitHub Pages Site URL and Redirect URLs above.
+- **Phone error: `Unsupported phone provider` / `phone_provider_disabled`**: this project has the phone provider disabled. Go to **Supabase Dashboard → Authentication → Sign In / Providers → Phone**, enable Phone, configure a supported SMS provider with its credentials, and enable **phone confirmations**. Without an SMS provider, Supabase cannot deliver OTPs.
+- **A ten-digit Indian number is rejected by the form**: enter it in international E.164 format, for example `+919876543210`. But the production logs for this project's current errors show provider-disabled errors, not a phone-number-format error.
 - **"Database is not configured"**: check the URL/key in `supabase-config.js`.
 - **Email confirmation link returns to the wrong page**: add the exact GitHub Pages site URL and dashboard redirect path in Supabase Auth URL Configuration.
 - **"relation does not exist"**: confirm that `supabase/schema.sql` and every timestamped SQL file in `supabase/migrations/` have been applied to the correct Supabase project, in ascending filename order.
